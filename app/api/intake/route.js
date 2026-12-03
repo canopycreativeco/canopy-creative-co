@@ -19,6 +19,7 @@ const SERVICE_LABELS = {
   'coaching': 'Finance & accounting coaching',
   'software-implementation': 'Software discovery, selection & implementation',
   'workflow-design': 'Workflow & process design',
+  procurement: 'Procurement and order tracking',
   'business-launch': 'Business launch support',
 }
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { DISCOVERY_CALL_URL } from '@/lib/site'
+import MorphButton from '@/components/MorphButton'
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -108,6 +109,7 @@ export default function ContactForm() {
 
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
+  const [sent, setSent] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const honeypotRef = useRef(null)
   const loadedAtRef = useRef(0)
@@ -173,7 +175,9 @@ export default function ContactForm() {
       const data = await res.json()
 
       if (data.success) {
-        window.location.href = DISCOVERY_CALL_URL
+        setSent(true)
+        // Long enough to see the confirmation land, short enough not to feel like a wait.
+        setTimeout(() => { window.location.href = DISCOVERY_CALL_URL }, 900)
       } else if (data.field) {
         setErrors((prev) => ({ ...prev, [data.field]: data.error }))
       } else {
@@ -393,22 +397,15 @@ export default function ContactForm() {
 
       {/* ── SUBMIT ── */}
       <div>
-        {loading ? (
-          <div className="flex justify-center py-2">
-            <svg className="animate-spin" width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="18" cy="18" r="15" stroke="rgba(204,78,0,0.2)" strokeWidth="3" />
-              <path d="M18 3a15 15 0 0 1 15 15" stroke="#CC4E00" strokeWidth="3" strokeLinecap="round" />
-            </svg>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className="w-full bg-orange text-cream font-sans font-semibold text-[16px] py-4 rounded-lg transition-colors duration-150 hover:bg-[#B34400]"
-          >
-            Schedule Call
-          </button>
-        )}
+        {/* The button turns into its own confirmation, then the calendar opens. */}
+        <MorphButton
+          type="button"
+          onClick={handleSubmit}
+          state={sent ? 'done' : loading ? 'loading' : 'idle'}
+          idleLabel="Schedule Call"
+          doneLabel="Got it. Opening the calendar"
+          className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-orange text-cream font-sans font-semibold text-[16px] py-4 rounded-lg transition-colors duration-150 hover:bg-[#B34400] disabled:cursor-default"
+        />
 
         {submitError && (
           <p className="mt-4 text-[14px] text-red-600 leading-[1.6]">{submitError}</p>

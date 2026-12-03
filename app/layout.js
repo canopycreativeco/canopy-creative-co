@@ -3,6 +3,7 @@ import './globals.css'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 import MessageWidget from '@/components/MessageWidget'
+import Motion from '@/components/Motion'
 import Script from 'next/script'
 
 const libreBaskerville = Libre_Baskerville({
@@ -56,6 +57,7 @@ export default function RootLayout({ children }) {
         <main className="flex-1">{children}</main>
         <Footer />
         <MessageWidget />
+        <Motion />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

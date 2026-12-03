@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import MorphButton from '@/components/MorphButton'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -36,6 +37,7 @@ const BUILD_SERVICES = [
   { id: 'software-implementation', label: 'Software discovery, selection & implementation' },
   { id: 'workflow-design',         label: 'Workflow & process design' },
   { id: 'business-launch',         label: 'Business launch support' },
+  { id: 'procurement',             label: 'Procurement and order tracking' },
 ]
 
 const FOUNDATION_IDS = ROOTS_SERVICES.map((s) => s.id)
@@ -85,6 +87,46 @@ const SALES_TAX_T  = { state: '', taxId: '', frequency: '', portalWebsite: '', u
 const SOFTWARE_T   = { name: '', loginUrl: '', username: '', password: '', purpose: '' }
 
 // ── Shared styles ─────────────────────────────────────────────────────────────
+
+/* Accounting platforms we see most. Any other goes through "Other", and every platform
+   gets the same access card, so the form never assumes QuickBooks. */
+const ACCOUNTING_SOFTWARE = [
+  'QuickBooks Online', 'Studio Designer', 'Design Manager', 'Xero', 'Spreadsheets',
+  'None, starting from scratch', 'Other',
+]
+const NO_LOGIN_SOFTWARE = ['', 'Spreadsheets', 'None, starting from scratch']
+
+/* books@ is a shared group inbox with no login, so it is only for folder sharing.
+   Software invites (accountant or user access) go to a person who can sign in. */
+const BOOKS_EMAIL = 'books@canopycreativeco.com'
+const ACCESS_EMAIL = 'dave@canopycreativeco.com'
+
+/* Intuit's "invite your accountant" steps, with our address filled in. */
+/* The Settings gear, drawn inline so it matches the QuickBooks menu without an emoji. */
+function GearIcon() {
+  return (
+    <svg
+      role="img"
+      aria-label="the gear icon"
+      width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinecap="round" strokeLinejoin="round"
+      className="inline-block align-[-2px] text-brown"
+    >
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+    </svg>
+  )
+}
+
+const QBO_INVITE_STEPS = [
+  'Sign in to your QuickBooks Online account.',
+  <>Go to Settings <GearIcon />, then select Manage users.</>,
+  'Select the Accountants or Accounting Firms tab.',
+  'Select Invite firm.',
+  'Enter the email address below.',
+  'Select Save.',
+  'Enter the one-time code texted to your phone.',
+]
 
 const inp  = 'w-full border border-[#D1C4B8] rounded-lg px-3 py-2.5 text-[14px] text-brown bg-white outline-none focus:border-orange transition-colors placeholder:text-[#C4A98A]'
 const sel  = `${inp} appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%239A7A62' d='M6 8L0 0h12z'/%3E%3C/svg%3E")] bg-no-repeat bg-[right_12px_center]`
@@ -187,6 +229,44 @@ function LoginLbl({ children }) {
   )
 }
 
+/* The books@ address as a tap-to-copy chip. The label crossfades to "Copied" with the
+   same soft blur as the rest of the site. */
+function CopyEmail({ email }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        navigator.clipboard?.writeText(email).then(() => {
+          setCopied(true)
+          setTimeout(() => setCopied(false), 1600)
+        })
+      }}
+      data-state={copied ? 'done' : 'idle'}
+      className="morph inline-flex items-center gap-1.5 align-baseline font-semibold text-orange underline decoration-orange/40 underline-offset-[3px] hover:decoration-orange"
+      title="Copy email address"
+    >
+      <span className="morph-labels">
+        <span className="morph-idle">{email}</span>
+        <span className="morph-done text-center" aria-hidden={!copied}>Copied</span>
+      </span>
+    </button>
+  )
+}
+
+/* "Systems that feed your books" means third-party tools only. Studio Designer is left
+   out of the examples on purpose: for many firms it is the accounting software itself. */
+const THIRD_PARTY_HINT =
+  'Only tools separate from the accounting software you named above, such as project and design platforms (DesignFiles, Materio, Houzz Pro), payment processors (Stripe, Square) or bill pay tools. Some may already sync with your accounting software and some may not, and we may need to look at the source either way. A login for each is all we need.'
+
+/* Where to share folders from, for the "Sharing files" card. */
+const SHARE_STEPS = [
+  { where: 'Google Drive', how: 'Right-click the folder, choose Share, and add the address.' },
+  { where: 'Microsoft OneDrive or SharePoint', how: 'Select the folder, choose Share, and add the address.' },
+  { where: 'Apple iCloud Drive', how: 'Control-click the folder, choose Share, then Collaborate, and add the address.' },
+  { where: 'Dropbox', how: 'Hover the folder, choose Share, and add the address.' },
+]
+
 function Hint({ children }) {
   return <p className="text-[12px] text-muted italic mt-0.5 mb-1.5">{children}</p>
 }
@@ -212,7 +292,7 @@ function AddBtn({ onClick, children }) {
     <button
       type="button"
       onClick={onClick}
-      className="text-[13px] font-medium text-orange hover:text-[#B34400] transition-colors"
+      className="self-start min-h-[44px] -my-2 py-2 text-[13px] font-medium text-orange hover:text-[#B34400] transition-colors"
     >
       + {children}
     </button>
@@ -227,9 +307,207 @@ function SubCard({ children, className = '' }) {
   )
 }
 
-function SectionCard({ badge, title, description, children }) {
+/* ── Bank & credit card groups ──
+   Checking, savings and cards each get their own colored band, icon and count, so the
+   three read as separate stops instead of one long list. Each account card titles itself
+   from what the client types ("Chase checking, ending 1234"), which makes progress visible. */
+
+const ACCOUNT_KINDS = [
+  {
+    key: 'checkingAccounts', short: 'Checking', title: 'Checking accounts', noun: 'checking account',
+    lastKey: 'accountNumber', lastLabel: 'Last four digits of account number', nickLabel: 'Account nickname',
+    accent: '#CC4E00', tint: '#FFF4EC', icon: 'bank',
+  },
+  {
+    key: 'savingsAccounts', short: 'Savings', title: 'Savings accounts', noun: 'savings account',
+    lastKey: 'accountNumber', lastLabel: 'Last four digits of account number', nickLabel: 'Account nickname',
+    accent: '#3B1E08', tint: '#F5EBD8', icon: 'savings',
+  },
+  {
+    key: 'creditCards', short: 'Credit cards', title: 'Credit cards', noun: 'credit card',
+    lastKey: 'lastFour', lastLabel: 'Last four digits of the card', nickLabel: 'Card nickname',
+    accent: '#B8860B', tint: '#FFF9E0', icon: 'card',
+  },
+]
+
+function KindIcon({ name, size = 20 }) {
+  const common = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
+  if (name === 'bank') return (<svg {...common}><path d="M3 10l9-6 9 6" /><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8" /><path d="M3 20h18" /></svg>)
+  if (name === 'savings') return (<svg {...common}><path d="M19 11a7 7 0 0 0-7-6c-4 0-7 2.7-7 6 0 2 1 3.6 2.5 4.6V19h3v-2h3v2h3v-3.2c1-.6 1.8-1.5 2.2-2.6H21v-2.2z" /><circle cx="15.5" cy="10" r=".6" fill="currentColor" /></svg>)
+  return (<svg {...common}><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h3" /></svg>)
+}
+
+function LockIcon() {
   return (
-    <div className="bg-white border border-[#E5DDD5] rounded-xl p-6 flex flex-col gap-5">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className="shrink-0">
+      <path fillRule="evenodd" d="M8 1a3.5 3.5 0 0 0-3.5 3.5V6H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-.5V4.5A3.5 3.5 0 0 0 8 1Zm2 5V4.5a2 2 0 1 0-4 0V6h4Z" clipRule="evenodd" />
+    </svg>
+  )
+}
+
+function accountTitle(kind, a, i) {
+  const name = a.institution.trim()
+  const last = (a[kind.lastKey] || '').trim()
+  if (!name && !last) return `${kind.short === 'Credit cards' ? 'Card' : kind.short} ${i + 1}`
+  return [name || kind.short, kind.short === 'Credit cards' ? 'card' : kind.short.toLowerCase(), last.length === 4 ? `ending ${last}` : '']
+    .filter(Boolean).join(' ')
+}
+
+function AccountGroup({ kind, items, onAdd, onRemove, onField, template }) {
+  const filled = items.filter((a) => a.institution.trim()).length
+  return (
+    <div id={`acct-${kind.key}`} className="rounded-xl overflow-hidden border scroll-mt-[96px]" style={{ borderColor: `${kind.accent}40` }}>
+      {/* Group header: colored band, icon, name, count */}
+      <div className="flex items-center gap-3 px-4 py-3" style={{ background: kind.tint, borderBottom: `2px solid ${kind.accent}` }}>
+        <span className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-white" style={{ background: kind.accent }}>
+          <KindIcon name={kind.icon} size={18} />
+        </span>
+        <div className="flex-1 min-w-0">
+          <p className="font-serif font-bold text-brown text-[17px] leading-[1.2]">{kind.title}</p>
+          <p className="text-[12px] text-muted">Leave blank if you don&rsquo;t have one.</p>
+        </div>
+        <span className="shrink-0 text-[11px] font-semibold tracking-[0.06em] rounded-full px-2.5 py-1 bg-white/80 text-brown/70 border border-brown/10">
+          {filled} added
+        </span>
+      </div>
+
+      <div className="flex flex-col gap-3 p-4 bg-white">
+        {items.map((a, i) => (
+          <div key={i} className="card-in rounded-lg bg-[#FBF8F5] border border-[#E5DDD5] border-l-[3px] p-4" style={{ borderLeftColor: kind.accent }}>
+            <div className="flex items-center justify-between gap-3 mb-3">
+              <p className="text-[14px] font-semibold text-brown truncate">{accountTitle(kind, a, i)}</p>
+              {i > 0 && (
+                <button
+                  type="button"
+                  onClick={() => onRemove(i)}
+                  className="shrink-0 text-[11px] font-semibold text-orange border border-orange rounded-full px-3 py-1 hover:bg-orange hover:text-white transition-colors"
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-[1.4fr_1fr] gap-3">
+              <div className="sm:col-span-2"><Lbl>Bank or card issuer</Lbl><input type="text" value={a.institution} onChange={(e) => onField(i, 'institution', e.target.value)} placeholder="e.g. Chase, Amex" className={inp} /></div>
+              <div><Lbl opt>{kind.nickLabel}</Lbl><input type="text" value={a.nickname} onChange={(e) => onField(i, 'nickname', e.target.value)} placeholder="e.g. Operating" className={inp} /></div>
+              <div><Lbl>{kind.lastLabel}</Lbl><input type="text" inputMode="numeric" value={a[kind.lastKey]} onChange={(e) => onField(i, kind.lastKey, e.target.value.replace(/\D/g, '').slice(0, 4))} maxLength={4} placeholder="0000" className={`${inp} tracking-[0.2em]`} /></div>
+            </div>
+            {/* Sign-in details set apart, since they are the sensitive part. */}
+            <div className="mt-4 pt-3 border-t border-dashed border-[#D9CFC6]">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] uppercase text-muted mb-2"><LockIcon /> Sign-in</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><LoginLbl>Login / username</LoginLbl><input type="text" value={a.loginEmail} onChange={(e) => onField(i, 'loginEmail', e.target.value)} className={inp} /></div>
+                <div><Lbl>Password</Lbl><input type="text" value={a.password} onChange={(e) => onField(i, 'password', e.target.value)} className={inp} /></div>
+              </div>
+            </div>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => onAdd(template)}
+          className="w-full min-h-[44px] rounded-lg border-[1.5px] border-dashed text-[13px] font-semibold transition-colors hover:bg-[#FBF8F5]"
+          style={{ borderColor: `${kind.accent}66`, color: kind.accent === '#CC4E00' ? '#CC4E00' : '#3B1E08' }}
+        >
+          + Add another {kind.noun}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/* ── Chapters and the progress rail ──
+   The form is grouped into four chapters. Each starts with a numbered divider, and a
+   slim rail pinned under the site header shows all four: the one you're in is
+   highlighted, finished ones get a check, and tapping one jumps to it. */
+
+const CHAPTERS = [
+  { id: 'ch-about', title: 'About you', line: 'Who you are and how to reach you.' },
+  { id: 'ch-services', title: 'Your services', line: 'Pick what we’re taking on. The next chapter follows your picks.' },
+  { id: 'ch-details', title: 'The details', line: 'The access and background we need for each service you picked.' },
+  { id: 'ch-wrap', title: 'Wrap up', line: 'Sharing files, a little about you, and anything else.' },
+]
+
+function CheckMark({ size = 12 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  )
+}
+
+function ChapterDivider({ n, empty }) {
+  const c = CHAPTERS[n]
+  return (
+    <div id={c.id} data-chapter={n} className="scroll-mt-[150px] pt-6 first:pt-0">
+      <div className="flex items-center gap-4">
+        <span className="shrink-0 w-12 h-12 rounded-full bg-brown text-cream font-serif font-bold text-[22px] flex items-center justify-center">
+          {n + 1}
+        </span>
+        <div className="flex-1 min-w-0">
+          <p className="text-[10.5px] font-semibold tracking-[0.22em] uppercase text-orange">Chapter {n + 1} of {CHAPTERS.length}</p>
+          <h2 className="font-serif font-bold text-brown text-[24px] leading-[1.2]">{c.title}</h2>
+        </div>
+      </div>
+      <p className="text-[14px] text-muted leading-[1.6] mt-2 pl-16">{empty || c.line}</p>
+    </div>
+  )
+}
+
+function ProgressRail({ current, done }) {
+  return (
+    <nav
+      aria-label="Form progress"
+      className="sticky top-[76px] max-md:top-[68px] z-[60] -mx-1 px-3 py-2.5 rounded-xl bg-cream/95 backdrop-blur-[8px] border border-brown/10 shadow-[0_4px_18px_rgba(59,30,8,0.08)]"
+    >
+      <ol className="list-none m-0 p-0 grid grid-cols-4 gap-2">
+        {CHAPTERS.map((c, i) => {
+          const isDone = done[i]
+          const isCurrent = current === i
+          return (
+            <li key={c.id}>
+              <a
+                href={`#${c.id}`}
+                aria-current={isCurrent ? 'step' : undefined}
+                className="group flex flex-col gap-1.5 no-underline"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <span
+                    className={`shrink-0 w-6 h-6 rounded-full text-[11.5px] font-bold flex items-center justify-center transition-colors duration-200 ${
+                      isDone ? 'bg-orange text-cream' : isCurrent ? 'bg-brown text-cream' : 'bg-white text-brown/50 border border-brown/15'
+                    }`}
+                  >
+                    {isDone ? <CheckMark /> : i + 1}
+                  </span>
+                  <span
+                    className={`text-[12.5px] font-semibold truncate transition-colors duration-200 ${
+                      isCurrent ? 'text-brown' : 'text-brown/55 group-hover:text-brown'
+                    } ${isCurrent ? '' : 'max-sm:hidden'}`}
+                  >
+                    {c.title}
+                  </span>
+                </span>
+                <span className="block h-[4px] rounded-full bg-brown/10 overflow-hidden">
+                  <span
+                    className="block h-full rounded-full bg-orange transition-[width] duration-300 ease-out"
+                    style={{ width: isDone ? '100%' : isCurrent ? '45%' : '0%' }}
+                  />
+                </span>
+              </a>
+            </li>
+          )
+        })}
+      </ol>
+    </nav>
+  )
+}
+
+/* Flips to true once the form has mounted. Sections that appear after that (because a
+   service was ticked) ease in instead of popping, and the page scroll stays put. */
+let formMounted = false
+
+function SectionCard({ badge, title, description, children }) {
+  const [late] = useState(() => formMounted)
+  return (
+    <div className={`bg-white border border-[#E5DDD5] rounded-xl p-6 flex flex-col gap-5 ${late ? 'card-in' : ''}`}>
       <div>
         {badge && (
           <p className="text-[10px] font-semibold tracking-[0.22em] uppercase text-orange/75 mb-2">
@@ -251,7 +529,7 @@ function SectionCard({ badge, title, description, children }) {
 function ServiceCheckbox({ id, label, checked, onToggle }) {
   return (
     <label
-      className={`flex items-start gap-2.5 border rounded-lg px-3 py-2.5 cursor-pointer transition-colors ${
+      className={`flex items-start gap-2.5 border rounded-lg px-3 py-2.5 cursor-pointer transition-[color,background-color,border-color,scale] duration-150 active:scale-[0.98] ${
         checked ? 'border-[1.5px] border-orange bg-cream' : 'border-[#D1C4B8] bg-white hover:border-orange/40'
       }`}
     >
@@ -287,7 +565,7 @@ function ContactMethodCheckbox({ label, checked, onToggle }) {
 function LaunchCheckbox({ label, checked, onToggle }) {
   return (
     <label
-      className={`flex items-start gap-2.5 border rounded-lg px-3 py-2.5 cursor-pointer transition-colors ${
+      className={`flex items-start gap-2.5 border rounded-lg px-3 py-2.5 cursor-pointer transition-[color,background-color,border-color,scale] duration-150 active:scale-[0.98] ${
         checked ? 'border-[1.5px] border-orange bg-cream' : 'border-[#D1C4B8] bg-white hover:border-orange/40'
       }`}
     >
@@ -507,6 +785,41 @@ export default function IntakeForm() {
   const [fields, setFields] = useState(INIT)
   const [loading, setLoading] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [showDialog, setShowDialog] = useState(false)
+
+  // Which chapter is on screen: the last divider whose top has passed the rail.
+  const [chapter, setChapter] = useState(0)
+  const [reachedWrap, setReachedWrap] = useState(false)
+  useEffect(() => {
+    let frame = 0
+    function measure() {
+      frame = 0
+      const dividers = [...document.querySelectorAll('[data-chapter]')]
+      let cur = 0
+      for (const d of dividers) {
+        if (d.getBoundingClientRect().top < 200) cur = Number(d.dataset.chapter)
+      }
+      // At the very bottom, the last chapter is current even if its divider never reaches the top.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = CHAPTERS.length - 1
+      setChapter(cur)
+      if (cur === CHAPTERS.length - 1) setReachedWrap(true)
+    }
+    function onScroll() {
+      if (!frame) frame = requestAnimationFrame(measure)
+    }
+    measure()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [])
+  useEffect(() => {
+    formMounted = true
+    return () => { formMounted = false }
+  }, [])
   const [submitError, setSubmitError] = useState('')
 
   // ── State helpers ──────────────────────────────────────────────────────────
@@ -573,8 +886,20 @@ export default function IntakeForm() {
   const showPhoneField = fields.contactMethods.includes('Call') || fields.contactMethods.includes('Text')
 
   const showQBO = fields.accountingSoftware === 'QuickBooks Online'
+  // The software they named, for the access card. Spreadsheets and "none" need no login.
+  const softwareName =
+    fields.accountingSoftware === 'Other' ? fields.accountingSoftwareOther.trim() : fields.accountingSoftware
+  const CLOUD_ACCESS = !NO_LOGIN_SOFTWARE.includes(fields.accountingSoftware)
   const showProjectAccounting = ['accounting','both'].includes(fields.projectTrackingLocation)
   const showProjectOpSW       = ['operational','both'].includes(fields.projectTrackingLocation)
+
+  // Chapter check marks in the progress rail.
+  const chapterDone = [
+    Boolean(fields.legalBusinessName.trim() && fields.ownerName.trim() && fields.contactMethods.length),
+    fields.selectedServices.length > 0,
+    fields.selectedServices.length > 0 && reachedWrap,
+    submitted,
+  ]
 
   // ── Submit ─────────────────────────────────────────────────────────────────
 
@@ -622,6 +947,8 @@ export default function IntakeForm() {
 
       if (data.success) {
         setSubmitted(true)
+        // Let the button land on "Sent" before the confirmation dialog opens.
+        setTimeout(() => setShowDialog(true), 800)
       } else {
         setSubmitError('Something went wrong. Please try again or email hello@canopycreativeco.com')
       }
@@ -656,6 +983,10 @@ export default function IntakeForm() {
         </svg>
         <span>Submitted securely over an encrypted connection. Your information is shared only with the Canopy Creative Co team and is never sold or shared with third parties.</span>
       </p>
+
+      <ProgressRail current={chapter} done={chapterDone} />
+
+      <ChapterDivider n={0} />
 
       {/* ── 1A: ABOUT YOUR BUSINESS (always shown) ── */}
       <SectionCard badge="Getting Started" title="About your business">
@@ -749,6 +1080,8 @@ export default function IntakeForm() {
         </div>
       </SectionCard>
 
+      <ChapterDivider n={1} />
+
       {/* ── 3: SERVICES ── */}
       <SectionCard
         badge="Your Services"
@@ -788,7 +1121,7 @@ export default function IntakeForm() {
           <div>
             <div className="text-center">
               <span className="inline-block text-[11px] font-semibold tracking-[0.16em] uppercase text-white bg-orange rounded-full px-3 py-1 mb-3">
-                Operations
+                Operations &amp; Systems
               </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -807,6 +1140,11 @@ export default function IntakeForm() {
           </div>
         </div>
       </SectionCard>
+
+      <ChapterDivider
+        n={2}
+        empty={fields.selectedServices.length === 0 ? 'Pick at least one service above, and the questions for it will show up here.' : null}
+      />
 
       {/* ── 1B: LEGAL & TAX INFORMATION (conditional) ── */}
       {showLegalSection && (
@@ -903,7 +1241,7 @@ export default function IntakeForm() {
             <Lbl>Accounting software</Lbl>
             <select value={fields.accountingSoftware} onChange={(e) => sf('accountingSoftware', e.target.value)} className={sel}>
               <option value="">Select…</option>
-              {['QuickBooks Online','QuickBooks Desktop','Xero','FreshBooks','Wave','Spreadsheets','None, starting from scratch','Other'].map((o) => (
+              {ACCOUNTING_SOFTWARE.map((o) => (
                 <option key={o} value={o}>{o}</option>
               ))}
             </select>
@@ -914,82 +1252,74 @@ export default function IntakeForm() {
               </div>
             )}
           </div>
-          {['Xero', 'FreshBooks', 'Wave'].includes(fields.accountingSoftware) && (
-            <SubCard>
-              <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-muted mb-3">
-                {fields.accountingSoftware} access
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <Lbl>Login email</Lbl>
-                  <input type="email" value={fields.accountingSoftwareEmail} onChange={(e) => sf('accountingSoftwareEmail', e.target.value)} className={inp} />
-                </div>
-                <div>
-                  <Lbl>Password</Lbl>
-                  <input type="text" value={fields.accountingSoftwarePassword} onChange={(e) => sf('accountingSoftwarePassword', e.target.value)} className={inp} />
-                </div>
+          {/* Same access path for every platform. QuickBooks Online keeps its two extra
+              questions and its own login fields, which the Apps Script reads as qbo*. */}
+          {showQBO && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <Lbl>QuickBooks Online plan</Lbl>
+                <select value={fields.qboPlan} onChange={(e) => sf('qboPlan', e.target.value)} className={sel}>
+                  <option value="">Select…</option>
+                  {['Simple Start','Essentials','Plus','Advanced','Not sure'].map((o) => <option key={o} value={o}>{o}</option>)}
+                </select>
               </div>
-            </SubCard>
+              <div>
+                <Lbl>Bank feeds connected?</Lbl>
+                <select value={fields.qboBankFeeds} onChange={(e) => sf('qboBankFeeds', e.target.value)} className={sel}>
+                  <option value="">Select…</option>
+                  {['Yes','No','Not sure'].map((o) => <option key={o} value={o}>{o}</option>)}
+                </select>
+              </div>
+            </div>
           )}
 
-          {fields.accountingSoftware === 'Other' && fields.accountingSoftwareOther && (
+          {softwareName && CLOUD_ACCESS && (
             <SubCard>
               <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-muted mb-3">
-                {fields.accountingSoftwareOther} access
+                {softwareName} access
               </p>
-              <p className="text-[12px] text-muted italic mb-3">
-                If your software is cloud-based, please provide login credentials below. Skip this if it&apos;s desktop software or doesn&apos;t require a login.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {showQBO ? (
+                <NotePill>
+                  <strong className="font-semibold text-brown">Easiest way:</strong> invite us as your
+                  accounting firm, and skip entering the login information below.
+                  <ol className="list-decimal pl-5 mt-2 space-y-1">
+                    {QBO_INVITE_STEPS.map((step, i) => (
+                      <li key={i}>
+                        {step}
+                        {i === 4 && (
+                          <span className="block mt-1"><CopyEmail email={ACCESS_EMAIL} /></span>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                </NotePill>
+              ) : (
+                <NotePill>
+                  <strong className="font-semibold text-brown">Easiest way:</strong>{' '}
+                  {fields.accountingSoftware === 'Xero' ? (
+                    <>invite <CopyEmail email={ACCESS_EMAIL} /> as your accountant in Xero</>
+                  ) : (
+                    <>
+                      add <CopyEmail email={ACCESS_EMAIL} /> as a user in {softwareName}, with a role
+                      that can see your accounting records
+                    </>
+                  )}
+                  , and skip entering the login information below.
+                </NotePill>
+              )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
                 <div>
                   <Lbl opt>Login email</Lbl>
-                  <input type="email" value={fields.accountingSoftwareEmail} onChange={(e) => sf('accountingSoftwareEmail', e.target.value)} className={inp} />
+                  <input type="email" value={showQBO ? fields.qboEmail : fields.accountingSoftwareEmail} onChange={(e) => sf(showQBO ? 'qboEmail' : 'accountingSoftwareEmail', e.target.value)} className={inp} />
                 </div>
                 <div>
                   <Lbl opt>Password</Lbl>
-                  <input type="text" value={fields.accountingSoftwarePassword} onChange={(e) => sf('accountingSoftwarePassword', e.target.value)} className={inp} />
+                  <input type="text" value={showQBO ? fields.qboPassword : fields.accountingSoftwarePassword} onChange={(e) => sf(showQBO ? 'qboPassword' : 'accountingSoftwarePassword', e.target.value)} className={inp} />
                 </div>
               </div>
             </SubCard>
           )}
 
-          {showQBO && (
-            <div className="flex flex-col gap-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <Lbl>QuickBooks Online plan</Lbl>
-                  <select value={fields.qboPlan} onChange={(e) => sf('qboPlan', e.target.value)} className={sel}>
-                    <option value="">Select…</option>
-                    {['Simple Start','Essentials','Plus','Advanced'].map((o) => <option key={o} value={o}>{o}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <Lbl>Bank feeds connected?</Lbl>
-                  <select value={fields.qboBankFeeds} onChange={(e) => sf('qboBankFeeds', e.target.value)} className={sel}>
-                    <option value="">Select…</option>
-                    <option value="Yes">Yes</option>
-                    <option value="No">No</option>
-                  </select>
-                </div>
-              </div>
-              <SubCard>
-                <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-muted mb-3">QuickBooks Online access</p>
-                <p className="text-[12px] text-muted italic mb-3">
-                  This information does not have to be provided if Canopy Creative Co has been added as an accounting firm on your account.
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <Lbl>Login email</Lbl>
-                    <input type="email" value={fields.qboEmail} onChange={(e) => sf('qboEmail', e.target.value)} className={inp} />
-                  </div>
-                  <div>
-                    <Lbl>Password</Lbl>
-                    <input type="text" value={fields.qboPassword} onChange={(e) => sf('qboPassword', e.target.value)} className={inp} />
-                  </div>
-                </div>
-              </SubCard>
-            </div>
-          )}
           <div>
             <Lbl opt>Anything else you would like to share about your accounting software?</Lbl>
             <textarea value={fields.accountingSoftwareNotes} onChange={(e) => sf('accountingSoftwareNotes', e.target.value)} rows={3} className={ta} />
@@ -1006,102 +1336,35 @@ export default function IntakeForm() {
               Login credentials are required for specific services offered by Canopy Creative Co. Share read-only account access whenever possible.
             </NotePill>
 
-            {/* Checking */}
-            <div className="flex flex-col gap-3">
-              <p className="text-[13px] font-semibold text-brown">Business checking accounts</p>
-              {fields.checkingAccounts.map((a, i) => (
-                <SubCard key={i}>
-                  <div className="flex items-center justify-between mb-3">
-                    <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-muted">
-                      Business checking account {i + 1}
-                    </p>
-                    {i > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => ra('checkingAccounts', i)}
-                        className="text-[11px] font-semibold text-orange border border-orange rounded-full px-3 py-1 hover:bg-orange hover:text-white transition-colors"
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="sm:col-span-2"><Lbl>Institution name</Lbl><input type="text" value={a.institution} onChange={(e) => ua('checkingAccounts',i,'institution',e.target.value)} className={inp} /></div>
-                    <div><Lbl opt>Account nickname</Lbl><input type="text" value={a.nickname} onChange={(e) => ua('checkingAccounts',i,'nickname',e.target.value)} className={inp} /></div>
-                    <div><Lbl>Last four digits of account number</Lbl><input type="text" value={a.accountNumber} onChange={(e) => ua('checkingAccounts',i,'accountNumber',e.target.value)} maxLength={4} placeholder="0000" className={inp} /></div>
-                    <div><LoginLbl>Login / username</LoginLbl><input type="text" value={a.loginEmail} onChange={(e) => ua('checkingAccounts',i,'loginEmail',e.target.value)} className={inp} /></div>
-                    <div><Lbl>Password</Lbl><input type="text" value={a.password} onChange={(e) => ua('checkingAccounts',i,'password',e.target.value)} className={inp} /></div>
-                  </div>
-                </SubCard>
+            {/* Quick jump between the three groups, with a live count for each. */}
+            <nav aria-label="Account types" className="flex flex-wrap gap-2">
+              {ACCOUNT_KINDS.map((k) => (
+                <a
+                  key={k.key}
+                  href={`#acct-${k.key}`}
+                  className="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12.5px] font-semibold text-brown no-underline transition-colors hover:bg-cream"
+                  style={{ borderColor: `${k.accent}55` }}
+                >
+                  <span className="w-5 h-5 rounded-full flex items-center justify-center text-white" style={{ background: k.accent }}>
+                    <KindIcon name={k.icon} size={12} />
+                  </span>
+                  {k.short}
+                  <span className="text-muted font-normal">{fields[k.key].filter((a) => a.institution.trim()).length}</span>
+                </a>
               ))}
-              <AddBtn onClick={() => aa('checkingAccounts', BANK_T)}>Add another checking account</AddBtn>
-            </div>
+            </nav>
 
-            <Divider />
-
-            {/* Savings */}
-            <div className="flex flex-col gap-3">
-              <p className="text-[13px] font-semibold text-brown">Business savings accounts</p>
-              {fields.savingsAccounts.map((a, i) => (
-                <SubCard key={i}>
-                  <div className="flex items-center justify-between mb-3">
-                    <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-muted">
-                      Business savings account {i + 1}
-                    </p>
-                    {i > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => ra('savingsAccounts', i)}
-                        className="text-[11px] font-semibold text-orange border border-orange rounded-full px-3 py-1 hover:bg-orange hover:text-white transition-colors"
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="sm:col-span-2"><Lbl>Institution name</Lbl><input type="text" value={a.institution} onChange={(e) => ua('savingsAccounts',i,'institution',e.target.value)} className={inp} /></div>
-                    <div><Lbl opt>Account nickname</Lbl><input type="text" value={a.nickname} onChange={(e) => ua('savingsAccounts',i,'nickname',e.target.value)} className={inp} /></div>
-                    <div><Lbl>Last four digits of account number</Lbl><input type="text" value={a.accountNumber} onChange={(e) => ua('savingsAccounts',i,'accountNumber',e.target.value)} maxLength={4} placeholder="0000" className={inp} /></div>
-                    <div><LoginLbl>Login / username</LoginLbl><input type="text" value={a.loginEmail} onChange={(e) => ua('savingsAccounts',i,'loginEmail',e.target.value)} className={inp} /></div>
-                    <div><Lbl>Password</Lbl><input type="text" value={a.password} onChange={(e) => ua('savingsAccounts',i,'password',e.target.value)} className={inp} /></div>
-                  </div>
-                </SubCard>
-              ))}
-              <AddBtn onClick={() => aa('savingsAccounts', BANK_T)}>Add another savings account</AddBtn>
-            </div>
-
-            <Divider />
-
-            {/* Credit cards */}
-            <div className="flex flex-col gap-3">
-              <p className="text-[13px] font-semibold text-brown">Business credit cards</p>
-              {fields.creditCards.map((a, i) => (
-                <SubCard key={i}>
-                  <div className="flex items-center justify-between mb-3">
-                    <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-muted">
-                      Business credit card {i + 1}
-                    </p>
-                    {i > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => ra('creditCards', i)}
-                        className="text-[11px] font-semibold text-orange border border-orange rounded-full px-3 py-1 hover:bg-orange hover:text-white transition-colors"
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="sm:col-span-2"><Lbl>Institution name</Lbl><input type="text" value={a.institution} onChange={(e) => ua('creditCards',i,'institution',e.target.value)} className={inp} /></div>
-                    <div><Lbl opt>Card nickname</Lbl><input type="text" value={a.nickname} onChange={(e) => ua('creditCards',i,'nickname',e.target.value)} className={inp} /></div>
-                    <div><Lbl>Last four digits of credit card</Lbl><input type="text" value={a.lastFour} onChange={(e) => ua('creditCards',i,'lastFour',e.target.value)} maxLength={4} placeholder="0000" className={inp} /></div>
-                    <div><LoginLbl>Login / username</LoginLbl><input type="text" value={a.loginEmail} onChange={(e) => ua('creditCards',i,'loginEmail',e.target.value)} className={inp} /></div>
-                    <div><Lbl>Password</Lbl><input type="text" value={a.password} onChange={(e) => ua('creditCards',i,'password',e.target.value)} className={inp} /></div>
-                  </div>
-                </SubCard>
-              ))}
-              <AddBtn onClick={() => aa('creditCards', CC_T)}>Add another credit card</AddBtn>
-            </div>
+            {ACCOUNT_KINDS.map((k) => (
+              <AccountGroup
+                key={k.key}
+                kind={k}
+                items={fields[k.key]}
+                template={k.key === 'creditCards' ? CC_T : BANK_T}
+                onAdd={(t) => aa(k.key, t)}
+                onRemove={(i) => ra(k.key, i)}
+                onField={(i, sub, val) => ua(k.key, i, sub, val)}
+              />
+            ))}
 
             <div>
               <Lbl opt>Anything else you would like to share about your accounts?</Lbl>
@@ -1255,17 +1518,21 @@ export default function IntakeForm() {
 
       {/* ── 9: SYSTEMS THAT FEED YOUR BOOKS (conditional) ── */}
       {showOtherSystems && (
-        <SectionCard badge="Software Access" title="Systems that feed your books">
+        <SectionCard
+          badge="Third-Party Software"
+          title="Other systems that feed your books"
+          description="If your project software is also your accounting software, like Studio Designer or Design Manager, you already covered it above. Don't list it again here. This section is only for separate tools."
+        >
           <div className="flex flex-col gap-4">
             <div>
-              <Lbl req>Do you use other software that holds details about your transactions?</Lbl>
+              <Lbl req>Apart from your accounting software, do you use other software that holds details about your transactions?</Lbl>
               {payrollAlsoSelected ? (
                 <>
-                  <Hint>Design and project platforms like DesignFiles, Materio, Studio Designer, or Houzz Pro, payment processors like Stripe or Square, bill pay tools. Some of these may already sync with your accounting software and some may not, and we may need to look at the source either way.</Hint>
+                  <Hint>{THIRD_PARTY_HINT}</Hint>
                   <Hint>Skip your payroll provider here. Since you indicated interest in payroll support, we collect payroll details in a separate section.</Hint>
                 </>
               ) : (
-                <Hint>Payroll providers, design and project platforms like DesignFiles, Materio, Studio Designer, or Houzz Pro, payment processors like Stripe or Square, bill pay tools. Some of these may already sync with your accounting software and some may not, and we may need to look at the source either way.</Hint>
+                <Hint>Payroll providers count here too. {THIRD_PARTY_HINT}</Hint>
               )}
               <div className="flex flex-col gap-2 mt-2">
                 {['Yes','No'].map((o) => (
@@ -1473,6 +1740,32 @@ export default function IntakeForm() {
         </SectionCard>
       )}
 
+      <ChapterDivider n={3} />
+
+      {/* ── 17: SHARING FILES (always shown) ── */}
+      <SectionCard
+        badge="Sharing Files"
+        title="Sharing documents with us"
+        description="If your statements, tax returns or business documents live in a shared folder, share that folder with our team address. View access is enough unless we're organizing the files for you."
+      >
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-cream rounded-lg border-[1.5px] border-orange/40 px-4 py-3">
+            <span className="text-[12px] font-semibold tracking-[0.14em] uppercase text-muted">Share with</span>
+            <span className="text-[15px]"><CopyEmail email={BOOKS_EMAIL} /></span>
+            <span className="text-[12px] text-muted italic">Tap to copy</span>
+          </div>
+          <ul className="list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {SHARE_STEPS.map(({ where, how }) => (
+              <li key={where} className="bg-[#F7F3EF] border border-[#E5DDD5] rounded-lg px-4 py-3">
+                <p className="text-[13px] font-semibold text-brown mb-0.5">{where}</p>
+                <p className="text-[12.5px] text-brown/70 leading-[1.55]">{how}</p>
+              </li>
+            ))}
+          </ul>
+          <Hint>Using something else? The same address works anywhere you can share a folder.</Hint>
+        </div>
+      </SectionCard>
+
       {/* ── 18: JUST FOR FUN ── */}
       <SectionCard
         badge="Just for Fun"
@@ -1554,36 +1847,20 @@ export default function IntakeForm() {
           That&apos;s everything we need to get started!
         </h2>
         <div className="flex flex-col items-center gap-3">
-          {loading ? (
-            <div className="flex flex-col items-center gap-4">
-              <svg
-                className="animate-spin"
-                width="36"
-                height="36"
-                viewBox="0 0 36 36"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <circle cx="18" cy="18" r="15" stroke="rgba(253,246,236,0.2)" strokeWidth="3" />
-                <path
-                  d="M18 3a15 15 0 0 1 15 15"
-                  stroke="#CC4E00"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-              </svg>
-              <p className="text-[13px] leading-[1.7] max-w-[360px]" style={{ color: 'rgba(253,246,236,0.65)' }}>
-                Almost there! Don&apos;t close or refresh this page.
-              </p>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={handleSubmit}
-              className="w-full sm:w-auto bg-white text-orange border border-orange text-[15px] font-semibold px-8 py-3.5 rounded-lg transition-colors duration-150 hover:bg-orange hover:text-white"
-            >
-              Submit
-            </button>
+          {/* Same in-place confirmation as the site's other forms. */}
+          <MorphButton
+            type="button"
+            onClick={handleSubmit}
+            state={submitted ? 'done' : loading ? 'loading' : 'idle'}
+            idleLabel="Submit"
+            loadingLabel="Sending..."
+            doneLabel="Sent"
+            className="w-full sm:w-auto sm:min-w-[220px] min-h-[48px] inline-flex items-center justify-center gap-2 bg-white text-orange border border-orange text-[15px] font-semibold px-8 py-3.5 rounded-lg transition-colors duration-150 hover:bg-orange hover:text-white disabled:hover:bg-white disabled:hover:text-orange"
+          />
+          {loading && (
+            <p className="text-[13px] leading-[1.7] max-w-[360px]" style={{ color: 'rgba(253,246,236,0.65)' }}>
+              Almost there! Don&apos;t close or refresh this page.
+            </p>
           )}
           {submitError && (
             <p className="text-[13px] text-red-400 leading-[1.6] max-w-[400px]">{submitError}</p>
@@ -1591,7 +1868,7 @@ export default function IntakeForm() {
         </div>
       </div>
 
-      {submitted && <SubmittedDialog onClose={() => { window.location.href = 'https://www.canopycreativeco.com/' }} />}
+      {showDialog && <SubmittedDialog onClose={() => { window.location.href = 'https://www.canopycreativeco.com/' }} />}
 
     </div>
   )

@@ -82,6 +82,7 @@ export default function SessionPlayer({ videoId, title }) {
         id="session-player"
         src={src}
         title={title}
+        loading="lazy"
         className="absolute inset-0 w-full h-full border-0"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         referrerPolicy="strict-origin-when-cross-origin"

@@ -7,6 +7,8 @@ import HomeSession from '@/components/HomeSession'
 import TwoDoors from '@/components/TwoDoors'
 import InsideTabs from '@/components/InsideTabs'
 import FaqList from '@/components/FaqList'
+import QuoteCard from '@/components/QuoteCard'
+import { TEACHING_QUOTES } from '@/lib/testimonials'
 import { pageMetadata } from '@/lib/metadata'
 
 export const metadata = pageMetadata({
@@ -19,7 +21,7 @@ export const metadata = pageMetadata({
 
 /* ── Shared button styles ── */
 const btnPrimary =
-  'inline-block bg-orange text-cream text-[14px] font-semibold tracking-[0.04em] px-8 py-[15px] rounded-full no-underline transition-all duration-200 hover:bg-[#b04400] hover:-translate-y-px'
+  'inline-block min-h-[48px] bg-orange text-cream text-[14px] font-semibold tracking-[0.04em] px-8 py-[15px] rounded-full no-underline transition-all duration-200 hover:bg-[#b04400] hover:-translate-y-px max-md:block max-md:w-full'
 
 const eyebrow = 'text-[12px] font-semibold tracking-[0.22em] uppercase text-orange/85 mb-5'
 const h2Size = { fontSize: 'clamp(26px, 3.5vw, 38px)' }
@@ -60,12 +62,13 @@ export default function HomePage() {
             className="font-serif font-bold text-cream leading-[1.15] tracking-[-0.02em] mb-8"
             style={{ fontSize: 'clamp(34px, 4.8vw, 58px)' }}
           >
-            Most operators are already doing everything right. They&rsquo;re just doing all of it{' '}
-            <em className="text-orange italic">themselves.</em>
+            Run your business without being at the <em className="text-orange italic">center</em> of
+            everything.
           </h1>
 
           <p className="text-[18px] font-light max-w-[560px] leading-[1.75] mb-10" style={{ color: 'rgba(253,246,236,0.65)' }}>
-            We teach operators how to design the systems that do the work, so the work only you can do finally gets the time it deserves. AI is the lever, not the product.
+            Hand the back office to our team, or learn to hand repeat work to AI. Either way, you
+            get back to the work only you can do.
           </p>
 
           <Link href={CANOPY_URL} className={`${btnPrimary} text-center`}>
@@ -79,12 +82,8 @@ export default function HomePage() {
         <div className="max-w-[720px] mx-auto text-center mb-12 max-md:mb-9">
           <p className={eyebrow}>Work with us</p>
           <h2 className="font-serif font-bold text-brown leading-[1.25] tracking-[-0.01em] mb-5" style={h2Size}>
-            Two ways to work <em className="text-orange italic">together.</em>
+            Two ways to take things off your <em className="text-orange italic">plate.</em>
           </h2>
-          <p className="text-[16.5px] text-brown/80 leading-[1.75] max-w-[540px] mx-auto">
-            We teach operators to run lean businesses with AI, and we run the back office for
-            creative businesses that would rather hand it off.
-          </p>
         </div>
         <TwoDoors />
       </section>
@@ -126,22 +125,8 @@ export default function HomePage() {
             Who we do this with
           </h2>
           <div className="grid grid-cols-2 gap-6 max-md:grid-cols-1">
-            {[
-              {
-                quote: 'We are building the foundation that needs to be there for the growth for the company.',
-                who: 'Oscar M., design firm founder',
-              },
-              {
-                quote: 'He is a skilled facilitator and an engaging instructor.',
-                who: 'Rachael Z., university faculty',
-              },
-            ].map(({ quote, who }, i) => (
-              <div key={i} className="bg-[#FFFCF6] border-l-[3px] border-orange rounded-r-[6px] px-7 py-6 shadow-[0_2px_12px_rgba(59,30,8,0.05)]">
-                <p className="font-serif italic text-[17px] text-brown leading-[1.6] mb-3">
-                  &ldquo;{quote}&rdquo;
-                </p>
-                <p className="text-[13px] text-brown/55">{who}</p>
-              </div>
+            {TEACHING_QUOTES.map((q) => (
+              <QuoteCard key={q.quote} {...q} />
             ))}
           </div>
         </div>
@@ -171,23 +156,12 @@ export default function HomePage() {
             <h2 className="font-serif font-bold text-cream leading-[1.25] mb-7" style={h2Size}>
               Built from the back office <em className="text-orange italic">out.</em>
             </h2>
-            <div className="space-y-5 text-[16px] font-light leading-[1.8]" style={{ color: 'rgba(253,246,236,0.75)' }}>
-              <p>
-                Before Canopy Creative Co, Dave Altshul spent years in corporate finance and
-                internal audit, including a seat on the leadership team of a Fortune 500 media
-                company&rsquo;s global compliance program, where he helped take it from manual and
-                fragmented to streamlined and automated.
-              </p>
-              <p>
-                Then he started working inside design firms. Same kind of
-                problems, a much smaller team, and nobody to hand the repeat work to. The owner
-                was doing all of it.
-              </p>
-              <p>
-                So Canopy Creative Co does both. We run the back office for creative businesses every day, and
-                The Canopy teaches the same method to operators who want to build it themselves.
-              </p>
-            </div>
+            {/* First person on purpose: a line from Dave, beside his photo. Brief Part 3. */}
+            <p className="font-serif italic text-[20px] leading-[1.65] text-cream/90 max-w-[46ch]">
+              &ldquo;My job used to be understanding how a business runs and where it could run
+              better. I still do that, just for owners now.&rdquo;
+            </p>
+            <p className="text-[13px] text-cream/55 mt-4">Dave Altshul, Founder</p>
             <Link
               href="/about"
               className="inline-block mt-8 text-[14px] font-semibold tracking-[0.04em] text-orange no-underline px-7 py-[12px] border-[1.5px] border-orange rounded-full bg-transparent transition-colors duration-200 hover:bg-orange hover:text-cream"
@@ -203,10 +177,10 @@ export default function HomePage() {
         <div className="max-w-[720px] mx-auto">
           <p className={eyebrow}>Who This Is For</p>
           <h2 className="font-serif font-bold text-brown leading-[1.25] mb-6" style={h2Size}>
-            Built for operators who are done <em className="text-orange italic">stacking</em> tools.
+            For anyone who wants AI to make work and life run <em className="text-orange italic">smoother.</em>
           </h2>
           <p className="text-[16px] text-brown/75 leading-[1.8] mb-9">
-            Most of the operators we work with run businesses between $250K and $3M. They&rsquo;ve paid for ChatGPT or Claude, stacked two or three more tools on top, and worked out that none of it added up to a system. They aren&rsquo;t looking to replace their team with AI and they aren&rsquo;t looking for the tool of the week. They want a system, not another tool.
+            Business owners, their teams, and anyone who wants their week back.
           </p>
           <ul className="list-none m-0 p-0 mb-9">
             {[

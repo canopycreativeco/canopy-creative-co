@@ -92,11 +92,18 @@ export default function Nav() {
               onClick={() => setMenuOpen((o) => !o)}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
-              className="flex flex-col justify-center gap-[5px] w-8 h-8 shrink-0"
+              data-open={menuOpen || undefined}
+              className="icon-swap-btn flex items-center justify-center w-11 h-11 -mr-2 shrink-0 text-brown"
             >
-              <span className="block h-[2px] w-5 bg-brown rounded-full" />
-              <span className="block h-[2px] w-5 bg-brown rounded-full" />
-              <span className="block h-[2px] w-5 bg-brown rounded-full" />
+              {/* Menu crossfades to close with a short blur (brief Part 5, item 2). */}
+              <span className="icon-swap relative inline-block w-6 h-6" aria-hidden="true">
+                <svg className="icon-a" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+                <svg className="icon-b" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </span>
             </button>
           </div>
         </div>

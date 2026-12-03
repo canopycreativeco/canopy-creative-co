@@ -90,8 +90,10 @@ export default function MessageWidget() {
 
   return (
     <div
-      className="fixed right-6 z-[210] flex flex-col items-end gap-3 max-md:right-4 print:hidden"
-      style={{ bottom }}
+      className="fixed right-6 z-[210] flex flex-col items-end gap-3 max-md:right-4 print:hidden transition-[bottom] duration-200 ease-out"
+      /* --sticky-cta-h is set by StickyCta while its mobile bar is showing, so the
+         launcher rides above the bar instead of covering it. */
+      style={{ bottom: `calc(${bottom}px + var(--sticky-cta-h, 0px))` }}
     >
       {open && (
         <div

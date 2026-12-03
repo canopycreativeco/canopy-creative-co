@@ -23,7 +23,8 @@ const DOORS = [
     dark: false,
     badge: 'Learn it with us',
     name: 'The Canopy',
-    tagline: 'One membership, everything inside',
+    tagline: 'Become your own AI architect',
+    blurb: 'One membership for anyone who wants AI to make work and life run smoother.',
     points: [
       'The Roots, the foundations course',
       'A new session every month',
@@ -38,6 +39,7 @@ const DOORS = [
     badge: 'Hand it to us',
     name: 'The Back Office',
     tagline: 'Starts with a conversation',
+    blurb: 'Hand us the books, the numbers and the systems. Keep the work only you can do.',
     points: [
       'The books, kept every month',
       'The numbers, from cash flow to profit',
@@ -51,9 +53,9 @@ const DOORS = [
 
 export default function TwoDoors() {
   return (
-    <div className="max-w-[940px] mx-auto grid grid-cols-2 gap-8 items-stretch max-md:grid-cols-1 max-md:gap-6">
-      {DOORS.map(({ dark, badge: label, name, tagline, points, button, href, Icon }) => (
-        <div key={name} className={`${card} ${dark ? 'bg-brown' : 'bg-[#FFFCF6]'}`}>
+    <div className="doors max-w-[940px] mx-auto grid grid-cols-2 gap-8 items-stretch max-md:grid-cols-1 max-md:gap-6">
+      {DOORS.map(({ dark, badge: label, name, tagline, blurb, points, button, href, Icon }) => (
+        <div key={name} className={`door ${card} ${dark ? 'bg-brown' : 'bg-[#FFFCF6]'}`}>
           <div className={`${cardTop} ${dark ? 'bg-brown-dark' : 'bg-cream'}`}>
             <div>
               <span className={`${badge} ${dark ? 'bg-[#FFEB99] text-brown' : 'bg-orange text-cream'}`}>
@@ -71,6 +73,7 @@ export default function TwoDoors() {
             </span>
           </div>
           <div className={cardBody}>
+            <p className={`text-[15.5px] leading-[1.65] mb-4 ${dark ? 'text-cream/80' : 'text-brown/80'}`}>{blurb}</p>
             <ul className="list-none m-0 p-0 mb-7">
               {points.map((p) => (
                 <li

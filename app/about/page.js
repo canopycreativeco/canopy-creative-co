@@ -123,19 +123,22 @@ export default function AboutPage() {
               </div>
 
               <p className="text-[16px] text-brown leading-[1.85] mb-4" style={{ opacity: 0.82 }}>
-                Before Canopy Creative Co, Dave Altshul spent years in corporate finance and
-                internal audit, including a seat on the leadership team of a Fortune 500 media
-                company&rsquo;s global compliance program, where he helped take it from manual and
-                fragmented to streamlined and automated.
+                For nearly a decade, Dave&rsquo;s job was to understand how a business runs and where
+                it could run better. He did it in internal audit at a Fortune 500 media company, and
+                he took that habit with him.
               </p>
               <p className="text-[16px] text-brown leading-[1.85] mb-4" style={{ opacity: 0.82 }}>
-                Dave&apos;s specialty, then and now: take a complex process, identify efficiencies, and
-                streamline it with as little disruption to the business as possible. The scale was
-                different. The method is the same one he brings to his clients&apos; businesses.
+                In conversation after conversation with business owners, it came back to the same
+                thing. Small businesses are built around the owner, which is natural at the start. To
+                grow, a business has to learn to run without the owner at the center of everything,
+                and that doesn&rsquo;t happen by accident. Helping owners hand off what doesn&rsquo;t
+                need them, without giving up the quality they&rsquo;ve built, is the most exciting
+                work Dave has done.
               </p>
               <p className="text-[16px] text-brown leading-[1.85]" style={{ opacity: 0.82 }}>
-                Dave&apos;s financial foundation came earlier, in a leadership development program at a
-                leading financial data firm.
+                Canopy Creative Co works on that from two sides. For creative businesses, Dave has
+                built a team that takes finance and operations off the owner&rsquo;s plate. The other
+                side started inside his own business.
               </p>
             </div>
 
@@ -198,31 +201,32 @@ export default function AboutPage() {
               style={{ background: 'linear-gradient(to right, rgba(59,30,8,0.12), transparent)' }}
             />
 
-            {/* THE MOVE */}
+            {/* THE OTHER SIDE (replaces The Move, brief Dec 3, 2026) */}
             <div>
               <p
                 className="text-[11.5px] font-semibold tracking-[0.22em] uppercase text-orange mb-4"
                 style={{ opacity: 0.85 }}
               >
-                The Move
+                The Other Side
               </p>
               <h2
                 className="font-serif font-bold text-brown leading-[1.25] tracking-[-0.01em] mb-5"
                 style={{ fontSize: 'clamp(22px, 3vw, 30px)' }}
               >
-                A decade in New York.
+                It started inside his own
                 <br />
-                <em className="text-orange italic">A deliberate next chapter.</em>
+                <em className="text-orange italic">business.</em>
               </h2>
               <p className="text-[16px] text-brown leading-[1.85] mb-4" style={{ opacity: 0.82 }}>
-                Dave spent the better part of a decade in New York City, learning from some of the
-                best operators the city has to offer, and building a career that looked impressive
-                on paper but felt increasingly far from the people it was supposed to serve. He
-                wanted to sit across from a business owner, solve a real problem, and watch it
-                change something.
+                Dave made AI part of how he works early on, and it changed how he and his team run
+                things day to day. He didn&rsquo;t come to it with a technical background. He learned
+                from courses taught by some of the top names in the field, and plenty of what they
+                taught was hard to carry into a real week. So he broke it down into what worked for
+                them and turned it into The Canopy.
               </p>
               <p className="text-[16px] text-brown leading-[1.85]" style={{ opacity: 0.82 }}>
-                So he left. He relocated to Tampa, and Canopy Creative Co was born.
+                Two years ago Dave moved from New York City to Tampa for a fresh start. Today the team
+                works with business owners and their teams all over the world.
               </p>
             </div>
 
@@ -292,7 +296,7 @@ export default function AboutPage() {
             {[
               {
                 label: 'Currently Based In',
-                body: 'Tampa, Florida, working with operators across the United States.',
+                body: 'Tampa, Florida, working with clients all over the world.',
               },
               {
                 label: 'Background',

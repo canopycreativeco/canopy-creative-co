@@ -90,3 +90,212 @@ body {
     text-wrap: pretty;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   MOTION (Website Update Brief, December 3, 2026, Part 5)
+   Quick, quiet, purposeful. Ease-out, no bounce, no parallax, no scroll-jacking.
+   Everything animated hangs off html.motion-ok, which components/Motion.js adds only
+   when the visitor has not asked for reduced motion. Without it, the site is still.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  interpolate-size: allow-keywords; /* lets height animate to `auto` where supported */
+}
+
+/* 3. Reveal with a mask. Headline wipes in left to right, the italic word lands last,
+      the paragraph after it fades. */
+.motion-ok .reveal-mask {
+  clip-path: inset(0 100% 0 0);
+}
+.motion-ok .reveal-mask.is-in {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 520ms var(--ease-out);
+}
+.motion-ok .reveal-mask em {
+  opacity: 0;
+  filter: blur(4px);
+}
+.motion-ok .reveal-mask.is-in em {
+  opacity: 1;
+  filter: blur(0);
+  transition: opacity 260ms var(--ease-out) 380ms, filter 260ms var(--ease-out) 380ms;
+}
+.motion-ok .reveal-mask + p {
+  opacity: 0;
+}
+.motion-ok .reveal-mask.is-in + p {
+  opacity: 1;
+  transition: opacity 300ms var(--ease-out) 200ms;
+}
+
+/* 2. Icon crossfade with a blur. Used by the FAQ plus, the service groups, the mobile
+      menu button and the form button arrow. Without motion-ok it is a plain swap. */
+.icon-swap > svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.icon-swap > .icon-b {
+  opacity: 0;
+}
+details[open] > summary .icon-swap > .icon-a,
+[data-open] .icon-swap > .icon-a,
+.morph[data-state='done'] .icon-swap > .icon-a {
+  opacity: 0;
+}
+details[open] > summary .icon-swap > .icon-b,
+[data-open] .icon-swap > .icon-b,
+.morph[data-state='done'] .icon-swap > .icon-b {
+  opacity: 1;
+}
+.motion-ok .icon-swap > svg {
+  transition: opacity 200ms var(--ease-out), filter 200ms var(--ease-out);
+}
+/* Whichever icon is hidden also carries the blur, so the swap reads as a soft crossfade.
+   Each context is scoped on its own: a broad rule here once left the form button's check
+   blurred while it was showing (the "smudge" on You're in). */
+.motion-ok details:not([open]) > summary .icon-swap > .icon-b,
+.motion-ok details[open] > summary .icon-swap > .icon-a,
+.motion-ok .icon-swap-btn:not([data-open]) .icon-swap > .icon-b,
+.motion-ok .icon-swap-btn[data-open] .icon-swap > .icon-a,
+.motion-ok .morph:not([data-state='done']) .icon-swap > .icon-b,
+.motion-ok .morph[data-state='done'] .icon-swap > .icon-a {
+  filter: blur(4px);
+}
+
+/* 4. Expand in place. <details> content animates its height (Chrome, Edge, and newer
+      Safari and Firefox). Older browsers simply open. */
+.motion-ok details.expand::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  transition: block-size 260ms var(--ease-out), content-visibility 260ms allow-discrete;
+}
+.motion-ok details.expand[open]::details-content {
+  block-size: auto;
+}
+
+/* 5. Stage the focus. An open FAQ or service group dims the closed ones. Hovering one
+      Work with us tile softens the other. */
+details.expand {
+  transition: opacity 200ms var(--ease-out), border-color 200ms var(--ease-out);
+}
+.motion-ok .expand-list:has(details[open]) details.expand:not([open]):not(:hover) {
+  opacity: 0.6;
+}
+.door {
+  transition-property: translate, box-shadow, opacity, filter;
+}
+@media (hover: hover) {
+  .motion-ok .doors:has(> .door:hover) > .door:not(:hover) {
+    opacity: 0.72;
+    filter: saturate(0.85);
+  }
+}
+
+/* Hover shine on the four "A partner you can call" tiles: a soft light sweeps across
+   once when the pointer arrives. Pointer devices only, and only with motion-ok. */
+.shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 235, 153, 0.16) 48%, rgba(255, 235, 153, 0.05) 56%, transparent 70%);
+  translate: -110% 0;
+}
+@media (hover: hover) {
+  .motion-ok .shine:hover::after {
+    translate: 110% 0;
+    transition: translate 700ms var(--ease-out);
+  }
+}
+
+/* 1. Make success felt. The field folds away and the button widens into its own
+      confirmation, label crossfading with a blur. */
+.morph-labels {
+  display: inline-grid;
+}
+.morph-labels > span {
+  grid-area: 1 / 1;
+}
+.morph-done {
+  opacity: 0;
+}
+.morph[data-state='done'] .morph-idle {
+  opacity: 0;
+}
+.morph[data-state='done'] .morph-done {
+  opacity: 1;
+}
+.morph[data-state='done'] {
+  opacity: 1 !important;
+}
+.motion-ok .morph-labels > span {
+  transition: opacity 220ms var(--ease-out), filter 220ms var(--ease-out);
+}
+.motion-ok .morph:not([data-state='done']) .morph-done,
+.motion-ok .morph[data-state='done'] .morph-idle {
+  filter: blur(4px);
+}
+.morph-collapse {
+  flex-grow: 0 !important;
+  width: 0;
+  height: 0;
+  min-height: 0;
+  padding: 0 !important;
+  border-width: 0 !important;
+  opacity: 0;
+}
+.motion-ok .morph-field {
+  transition: flex-grow 300ms var(--ease-out), height 300ms var(--ease-out), padding 300ms var(--ease-out), opacity 180ms var(--ease-out), border-color 150ms;
+}
+.morph-note {
+  min-height: 0;
+}
+.motion-ok .morph-note {
+  opacity: 0;
+  transition: opacity 260ms var(--ease-out) 160ms;
+}
+.motion-ok .morph-note.is-shown {
+  opacity: 1;
+}
+
+/* Intake form: a section that appears because a service was ticked eases in. */
+@keyframes card-in {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.motion-ok .card-in {
+  animation: card-in 280ms var(--ease-out) both;
+}
+
+/* 10. Doherty threshold. Every button and pill link shows a pressed state at once. */
+.motion-ok main a[class*='rounded-full']:active,
+.motion-ok main button:not(:disabled):active,
+.motion-ok nav a:active,
+.motion-ok nav button:active {
+  scale: 0.97;
+  transition-duration: 60ms;
+}
+
+/* Belt and braces: if reduced motion is switched on mid-visit, stop everything. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* Own rule: a browser without ::details-content would drop the whole list above. */
+  details::details-content {
+    transition-duration: 0.01ms !important;
+  }
+  .reveal-mask,
+  .reveal-mask em,
+  .reveal-mask + p {
+    clip-path: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+  }
+}

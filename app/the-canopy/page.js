@@ -6,6 +6,8 @@ import CurrentWatchCard from '@/components/CurrentWatchCard'
 import SessionSignupForm from '@/components/SessionSignupForm'
 import { CANOPY_FAQS as FAQS } from '@/lib/faqs'
 import FaqList from '@/components/FaqList'
+import QuoteCard from '@/components/QuoteCard'
+import { TEACHING_QUOTES } from '@/lib/testimonials'
 import { pageMetadata } from '@/lib/metadata'
 
 export const metadata = pageMetadata({
@@ -20,7 +22,7 @@ export const metadata = pageMetadata({
 })
 
 const btnPrimary =
-  'inline-block bg-orange text-cream text-[14px] font-semibold tracking-[0.04em] px-8 py-[15px] rounded-full no-underline transition-all duration-200 hover:bg-[#b04400] hover:-translate-y-px text-center'
+  'inline-block min-h-[48px] bg-orange text-cream text-[14px] font-semibold tracking-[0.04em] px-8 py-[15px] rounded-full no-underline transition-all duration-200 hover:bg-[#b04400] hover:-translate-y-px text-center max-md:block max-md:w-full'
 
 /* Tan panel on a cream section, with a heavy orange edge. Same object as the menu panel
    on The Back Office page, so the two doors read as siblings. */
@@ -131,6 +133,10 @@ export default function TheCanopyPage() {
             >
               Everything we teach, in one <em className="text-orange italic">place.</em>
             </h1>
+            <p className="font-serif text-[19px] leading-[1.6] text-cream/90 max-w-[520px] mb-4">
+              Become your own AI architect: the person who decides how AI fits into the way you
+              already work.
+            </p>
             <p className="text-[17px] font-light leading-[1.75] max-w-[520px]" style={{ color: 'rgba(253,246,236,0.72)' }}>
               Each new session is free to watch until the next one drops. The membership is
               everything else.
@@ -173,6 +179,12 @@ export default function TheCanopyPage() {
             wired into how your business runs, so the repeat work stops landing on your desk and
             you get back to the work only you can do.
           </p>
+          {/* Dave's own line, first person on purpose. Brief Dec 3, 2026. */}
+          <p className="font-serif italic text-[16.5px] text-brown/85 leading-[1.7] mb-4 max-w-[70ch] border-l-[3px] border-orange pl-4">
+            &ldquo;I didn&rsquo;t come to AI with a technical background. I broke what the experts
+            teach into what works in a real week.&rdquo;{' '}
+            <span className="not-italic font-sans text-[13px] text-brown/55 whitespace-nowrap">Dave Altshul, Founder</span>
+          </p>
           <p className="text-[15.5px] text-brown/85 leading-[1.8] mb-9 max-w-[70ch]">
             Join in month one or month nine and you get all of it, for as long as your membership
             is active.
@@ -208,7 +220,10 @@ export default function TheCanopyPage() {
             <p className="text-[12px] font-bold tracking-[0.18em] uppercase text-orange mb-2">
               See one first
             </p>
-            <p className="text-[15.5px] text-brown/85 leading-[1.7] mb-6">{SESSION_PROMISE}</p>
+            <p className="text-[15.5px] text-brown/85 leading-[1.7] mb-6">
+              {SESSION_PROMISE} Each one takes one piece at a time, easy to set up at work or at
+              home, without the overwhelm.
+            </p>
             <CurrentWatchCard initialSession={currentSession()} />
             <div className="mt-8 max-w-[560px]">
               <p className="text-[15px] text-brown/80 leading-[1.7] mb-4">
@@ -262,22 +277,8 @@ export default function TheCanopyPage() {
             Who we do this with
           </h2>
           <div className="grid grid-cols-2 gap-6 max-md:grid-cols-1">
-            {[
-              {
-                quote: 'We are building the foundation that needs to be there for the growth for the company.',
-                who: 'Oscar M., design firm founder',
-              },
-              {
-                quote: 'He is a skilled facilitator and an engaging instructor.',
-                who: 'Rachael Z., university faculty',
-              },
-            ].map(({ quote, who }, i) => (
-              <div key={i} className="bg-[#FFFCF6] border-l-[3px] border-orange rounded-r-[6px] px-7 py-6 shadow-[0_2px_12px_rgba(59,30,8,0.05)]">
-                <p className="font-serif italic text-[17px] text-brown leading-[1.6] mb-3">
-                  &ldquo;{quote}&rdquo;
-                </p>
-                <p className="text-[13px] text-brown/55">{who}</p>
-              </div>
+            {TEACHING_QUOTES.map((q) => (
+              <QuoteCard key={q.quote} {...q} />
             ))}
           </div>
         </div>

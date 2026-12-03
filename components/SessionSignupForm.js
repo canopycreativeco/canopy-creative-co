@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import MorphButton from '@/components/MorphButton'
 
 /* The "Send me the session" form. One field. Used on /session/signup and on /session
    between sessions, so the two never drift apart. `dark` is for ink sections, `stacked`
@@ -68,23 +69,14 @@ export default function SessionSignupForm({ dark = false, stacked = false }) {
 
   const text = dark ? 'text-cream/85' : 'text-brown/85'
 
-  if (sent) {
-    return (
-      <div role="status" className={`text-[16px] leading-[1.7] ${text}`}>
-        <p className={`font-serif text-[20px] font-bold mb-1 ${dark ? 'text-cream' : 'text-brown'}`}>
-          You&rsquo;re on the list.
-        </p>
-        <p>The link arrives by email on release day.</p>
-      </div>
-    )
-  }
-
   return (
     <form onSubmit={handleSubmit} noValidate>
       <label htmlFor="session-signup-email" className="sr-only">
         Email address
       </label>
-      <div className={`flex gap-3 ${stacked ? 'flex-col' : 'max-md:flex-col'}`}>
+      {/* On success the field folds away and the button widens into the confirmation,
+          in place, so nothing on the page jumps (brief Part 5, item 1). */}
+      <div className={`flex transition-[gap] duration-300 ease-out ${sent ? 'gap-0' : 'gap-3'} ${stacked ? 'flex-col' : 'max-md:flex-col'}`}>
         <input
           id="session-signup-email"
           type="email"
@@ -95,13 +87,19 @@ export default function SessionSignupForm({ dark = false, stacked = false }) {
             setError('')
           }}
           placeholder="you@yourbusiness.com"
-          className={`${inputBase} ${error ? 'border-red-500' : ''}`}
+          disabled={sent}
+          tabIndex={sent ? -1 : undefined}
+          className={`${inputBase} morph-field ${sent ? 'morph-collapse' : ''} ${error ? 'border-red-500' : ''}`}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? 'session-signup-error' : undefined}
         />
-        <button type="submit" disabled={sending} className={submitButton}>
-          {sending ? 'Sending...' : 'Send me the session.'}
-        </button>
+        <MorphButton
+          type="submit"
+          state={sent ? 'done' : sending ? 'loading' : 'idle'}
+          idleLabel="Send me the session."
+          doneLabel="You’re in"
+          className={`${submitButton} inline-flex items-center justify-center gap-2 transition-[flex-grow,background-color] duration-300 ease-out ${sent ? 'grow' : ''}`}
+        />
       </div>
       {/* Honeypot, same as the contact form: people never see it, bots fill it in. */}
       <div style={honeypotStyle} aria-hidden="true">
@@ -122,6 +120,9 @@ export default function SessionSignupForm({ dark = false, stacked = false }) {
           and we will send it to you.
         </p>
       )}
+      <p role="status" className={`morph-note text-[15px] leading-[1.6] mt-3 ${text} ${sent ? 'is-shown' : ''}`}>
+        {sent ? 'The link arrives by email on release day.' : ''}
+      </p>
     </form>
   )
 }
