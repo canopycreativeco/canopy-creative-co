@@ -179,7 +179,12 @@ details.expand {
   opacity: 0.6;
 }
 .door {
-  transition-property: translate, box-shadow, opacity, filter;
+  transition-property: translate, scale, box-shadow, opacity, filter;
+}
+/* The whole door is the click target, so it gets the pressed feel instead. */
+.motion-ok .door:active {
+  scale: 0.99;
+  transition-duration: 60ms;
 }
 @media (hover: hover) {
   .motion-ok .doors:has(> .door:hover) > .door:not(:hover) {
@@ -264,8 +269,11 @@ details.expand {
   animation: card-in 280ms var(--ease-out) both;
 }
 
-/* 10. Doherty threshold. Every button and pill link shows a pressed state at once. */
-.motion-ok main a[class*='rounded-full']:active,
+/* 10. Doherty threshold. Every button and pill link shows a pressed state at once.
+   Links that stretch an invisible ::after over a whole card (the homepage doors) are
+   left out: scaling the link would shrink that overlay mid-press, the press would end
+   off the link, and the card click would never fire. */
+.motion-ok main a[class*='rounded-full']:not([class*='after:inset-0']):active,
 .motion-ok main button:not(:disabled):active,
 .motion-ok nav a:active,
 .motion-ok nav button:active {
