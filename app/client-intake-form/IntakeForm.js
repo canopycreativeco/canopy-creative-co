@@ -319,16 +319,19 @@ const ACCOUNT_KINDS = [
   {
     key: 'checkingAccounts', short: 'Checking', title: 'Checking accounts', noun: 'checking account',
     lastKey: 'accountNumber', lastLabel: 'Last four digits of account number', nickLabel: 'Account nickname',
+    orgLabel: 'Bank', orgHint: 'e.g. Chase, Wells Fargo',
     accent: '#CC4E00', tint: '#FFF4EC', icon: 'bank',
   },
   {
     key: 'savingsAccounts', short: 'Savings', title: 'Savings accounts', noun: 'savings account',
     lastKey: 'accountNumber', lastLabel: 'Last four digits of account number', nickLabel: 'Account nickname',
+    orgLabel: 'Bank', orgHint: 'e.g. Chase, Wells Fargo',
     accent: '#3B1E08', tint: '#F5EBD8', icon: 'savings',
   },
   {
     key: 'creditCards', short: 'Credit cards', title: 'Credit cards', noun: 'credit card',
     lastKey: 'lastFour', lastLabel: 'Last four digits of the card', nickLabel: 'Card nickname',
+    orgLabel: 'Card issuer', orgHint: 'e.g. Amex, Capital One',
     accent: '#B8860B', tint: '#FFF9E0', icon: 'card',
   },
 ]
@@ -381,9 +384,10 @@ function accountTitle(kind, a, i) {
 function AccountGroup({ kind, items, onAdd, onRemove, onField, template }) {
   const filled = items.filter((a) => a.institution.trim()).length
   return (
-    <div id={`acct-${kind.key}`} className="rounded-xl overflow-hidden border scroll-mt-[96px]" style={{ borderColor: `${kind.accent}40` }}>
-      {/* Group header: colored band, icon, name, count */}
-      <div className="flex items-center gap-3 px-4 py-3" style={{ background: kind.tint, borderBottom: `2px solid ${kind.accent}` }}>
+    <div id={`acct-${kind.key}`} className="rounded-xl border scroll-mt-[96px]" style={{ borderColor: `${kind.accent}40` }}>
+      {/* Group header: colored band, icon, name, count. No overflow clipping on the group,
+          so the read-only tooltip can spill past it, which is why the corners are rounded here. */}
+      <div className="flex items-center gap-3 px-4 py-3 rounded-t-xl" style={{ background: kind.tint, borderBottom: `2px solid ${kind.accent}` }}>
         <span className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-white" style={{ background: kind.accent }}>
           <KindIcon name={kind.icon} size={18} />
         </span>
@@ -396,7 +400,7 @@ function AccountGroup({ kind, items, onAdd, onRemove, onField, template }) {
         </span>
       </div>
 
-      <div className="flex flex-col gap-3 p-4 bg-white">
+      <div className="flex flex-col gap-3 p-4 bg-white rounded-b-xl">
         {items.map((a, i) => (
           <div key={i} className="card-in rounded-lg bg-[#FBF8F5] border border-[#E5DDD5] border-l-[3px] p-4" style={{ borderLeftColor: kind.accent }}>
             <div className="flex items-center justify-between gap-3 mb-3">
@@ -412,7 +416,7 @@ function AccountGroup({ kind, items, onAdd, onRemove, onField, template }) {
               )}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-[1.4fr_1fr] gap-3">
-              <div className="sm:col-span-2"><Lbl>Bank or card issuer</Lbl><input type="text" value={a.institution} onChange={(e) => onField(i, 'institution', e.target.value)} placeholder="e.g. Chase, Amex" className={inp} /></div>
+              <div className="sm:col-span-2"><Lbl>{kind.orgLabel}</Lbl><input type="text" value={a.institution} onChange={(e) => onField(i, 'institution', e.target.value)} placeholder={kind.orgHint} className={inp} /></div>
               <div><Lbl opt>{kind.nickLabel}</Lbl><input type="text" value={a.nickname} onChange={(e) => onField(i, 'nickname', e.target.value)} placeholder="e.g. Operating" className={inp} /></div>
               <div><Lbl>{kind.lastLabel}</Lbl><input type="text" inputMode="numeric" value={a[kind.lastKey]} onChange={(e) => onField(i, kind.lastKey, e.target.value.replace(/\D/g, '').slice(0, 4))} maxLength={4} placeholder="0000" className={`${inp} tracking-[0.2em]`} /></div>
             </div>
