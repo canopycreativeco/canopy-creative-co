@@ -1859,7 +1859,7 @@ export default function IntakeForm() {
         title="Anything else we should know?"
         description="This is your space. If we already covered the highlights on our discovery call, there’s no need to add anything here. Otherwise, share whatever would help before your onboarding call."
       >
-        <ThemedBlock icon="chat" title="Your space" sub="Optional. A few lines is plenty." accent="#3B1E08" tint="#F5EBD8">
+        <ThemedBlock icon="chat" title="Your space" sub="Optional." accent="#3B1E08" tint="#F5EBD8">
           <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-muted mb-2">Some things clients share</p>
           <ul className="flex flex-wrap gap-2 mb-3 list-none p-0 m-0">
             {['A deadline coming up', 'What keeps you up at night', 'How you like to communicate', 'Anything that went sideways before'].map((t) => (
