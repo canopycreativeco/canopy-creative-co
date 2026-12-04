@@ -95,6 +95,9 @@ const ACCOUNTING_SOFTWARE = [
   'None, starting from scratch', 'Other',
 ]
 const NO_LOGIN_SOFTWARE = ['', 'Spreadsheets', 'None, starting from scratch']
+/* These sign in with a username (or an email), and clients share their own login with us,
+   so their access card skips the invite helper and just asks for the login. */
+const USERNAME_LOGIN_SOFTWARE = ['Studio Designer', 'Design Manager']
 
 /* books@ is a shared group inbox with no login, so it is only for folder sharing.
    Software invites (accountant or user access) go to a person who can sign in. */
@@ -334,7 +337,29 @@ function KindIcon({ name, size = 20 }) {
   const common = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
   if (name === 'bank') return (<svg {...common}><path d="M3 10l9-6 9 6" /><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8" /><path d="M3 20h18" /></svg>)
   if (name === 'savings') return (<svg {...common}><path d="M19 11a7 7 0 0 0-7-6c-4 0-7 2.7-7 6 0 2 1 3.6 2.5 4.6V19h3v-2h3v2h3v-3.2c1-.6 1.8-1.5 2.2-2.6H21v-2.2z" /><circle cx="15.5" cy="10" r=".6" fill="currentColor" /></svg>)
+  if (name === 'cake') return (<svg {...common}><path d="M4 21h16" /><path d="M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7" /><path d="M5 16c1.2 1 2.3 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0" /><path d="M12 12V8" /><path d="M12 5.5c.8-.8.8-1.7 0-2.5-.8.8-.8 1.7 0 2.5z" /></svg>)
+  if (name === 'megaphone') return (<svg {...common}><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z" /><path d="M7 14l1.2 5h2.3L9.5 15" /><path d="M17 9a4 4 0 0 1 0 6" /><path d="M19.5 6.5a7.5 7.5 0 0 1 0 11" /></svg>)
+  if (name === 'chat') return (<svg {...common}><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-4 3.5V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" /><path d="M8 8.75h8M8 12.25h8" /></svg>)
   return (<svg {...common}><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h3" /></svg>)
+}
+
+/* Colored band with an icon, same look as the bank and card groups. Used to give the
+   lighter, personal sections (Just for fun, Final thoughts) some warmth. */
+function ThemedBlock({ icon, title, sub, accent, tint, children }) {
+  return (
+    <div className="rounded-xl overflow-hidden border" style={{ borderColor: `${accent}40` }}>
+      <div className="flex items-center gap-3 px-4 py-3 sm:min-h-[80px]" style={{ background: tint, borderBottom: `2px solid ${accent}` }}>
+        <span className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-white" style={{ background: accent }}>
+          <KindIcon name={icon} size={18} />
+        </span>
+        <div className="flex-1 min-w-0">
+          <p className="font-serif font-bold text-brown text-[17px] leading-[1.2]">{title}</p>
+          {sub && <p className="text-[12px] text-muted">{sub}</p>}
+        </div>
+      </div>
+      <div className="p-4 bg-white">{children}</div>
+    </div>
+  )
 }
 
 function LockIcon() {
@@ -421,7 +446,7 @@ function AccountGroup({ kind, items, onAdd, onRemove, onField, template }) {
 
 const CHAPTERS = [
   { id: 'ch-about', title: 'About you', line: 'Who you are and how to reach you.' },
-  { id: 'ch-services', title: 'Your services', line: 'Pick what we’re taking on. The next chapter follows your picks.' },
+  { id: 'ch-services', title: 'Your services', line: 'Pick what we’re taking on. The next section follows your picks.' },
   { id: 'ch-details', title: 'The details', line: 'The access and background we need for each service you picked.' },
   { id: 'ch-wrap', title: 'Wrap up', line: 'Sharing files, a little about you, and anything else.' },
 ]
@@ -443,7 +468,7 @@ function ChapterDivider({ n, empty }) {
           {n + 1}
         </span>
         <div className="flex-1 min-w-0">
-          <p className="text-[10.5px] font-semibold tracking-[0.22em] uppercase text-orange">Chapter {n + 1} of {CHAPTERS.length}</p>
+          <p className="text-[10.5px] font-semibold tracking-[0.22em] uppercase text-orange">Section {n + 1} of {CHAPTERS.length}</p>
           <h2 className="font-serif font-bold text-brown text-[24px] leading-[1.2]">{c.title}</h2>
         </div>
       </div>
@@ -890,6 +915,7 @@ export default function IntakeForm() {
   const softwareName =
     fields.accountingSoftware === 'Other' ? fields.accountingSoftwareOther.trim() : fields.accountingSoftware
   const CLOUD_ACCESS = !NO_LOGIN_SOFTWARE.includes(fields.accountingSoftware)
+  const usesUsername = USERNAME_LOGIN_SOFTWARE.includes(fields.accountingSoftware)
   const showProjectAccounting = ['accounting','both'].includes(fields.projectTrackingLocation)
   const showProjectOpSW       = ['operational','both'].includes(fields.projectTrackingLocation)
 
@@ -911,7 +937,9 @@ export default function IntakeForm() {
     const phoneDigits = fields.primaryBusinessPhone.replace(/\D/g, '')
     if (phoneDigits.length > 0 && phoneDigits.length !== 10) missingFields.push('Phone number of primary contact')
     if (fields.selectedServices.length === 0) missingFields.push('At least one service selection')
-    if (showOtherSystems && !fields.hasOtherSystems) {
+    // Optional when the accounting software is also the project software (Studio Designer,
+    // Design Manager), since most of what feeds the books already lives there.
+    if (showOtherSystems && !usesUsername && !fields.hasOtherSystems) {
       missingFields.push('Do you use other software that holds details about your transactions')
     }
 
@@ -1293,7 +1321,7 @@ export default function IntakeForm() {
                     ))}
                   </ol>
                 </NotePill>
-              ) : (
+              ) : usesUsername ? null : (
                 <NotePill>
                   <strong className="font-semibold text-brown">Easiest way:</strong>{' '}
                   {fields.accountingSoftware === 'Xero' ? (
@@ -1307,13 +1335,13 @@ export default function IntakeForm() {
                   , and skip entering the login information below.
                 </NotePill>
               )}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+              <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${usesUsername ? '' : 'mt-4'}`}>
                 <div>
-                  <Lbl opt>Login email</Lbl>
-                  <input type="email" value={showQBO ? fields.qboEmail : fields.accountingSoftwareEmail} onChange={(e) => sf(showQBO ? 'qboEmail' : 'accountingSoftwareEmail', e.target.value)} className={inp} />
+                  <Lbl opt={!usesUsername}>{usesUsername ? 'Username or email' : 'Login email'}</Lbl>
+                  <input type={usesUsername ? 'text' : 'email'} value={showQBO ? fields.qboEmail : fields.accountingSoftwareEmail} onChange={(e) => sf(showQBO ? 'qboEmail' : 'accountingSoftwareEmail', e.target.value)} className={inp} />
                 </div>
                 <div>
-                  <Lbl opt>Password</Lbl>
+                  <Lbl opt={!usesUsername}>Password</Lbl>
                   <input type="text" value={showQBO ? fields.qboPassword : fields.accountingSoftwarePassword} onChange={(e) => sf(showQBO ? 'qboPassword' : 'accountingSoftwarePassword', e.target.value)} className={inp} />
                 </div>
               </div>
@@ -1525,7 +1553,7 @@ export default function IntakeForm() {
         >
           <div className="flex flex-col gap-4">
             <div>
-              <Lbl req>Apart from your accounting software, do you use other software that holds details about your transactions?</Lbl>
+              <Lbl req={!usesUsername} opt={usesUsername}>Apart from your accounting software, do you use other software that holds details about your transactions?</Lbl>
               {payrollAlsoSelected ? (
                 <>
                   <Hint>{THIRD_PARTY_HINT}</Hint>
@@ -1772,22 +1800,20 @@ export default function IntakeForm() {
         title="A little about you"
         description="Totally optional, but we love getting to know the people behind the businesses we work with."
       >
-        <div className="flex flex-col gap-4">
-          <SubCard>
-            <Lbl opt>Birthday (month and day)</Lbl>
-            <Hint>We love celebrating our people.</Hint>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+          <ThemedBlock icon="cake" title="Your birthday" sub="Month and day. We love celebrating our people." accent="#CC4E00" tint="#FFF4EC">
+            <Lbl opt>Birthday</Lbl>
             <input
               type="text"
               value={fields.birthday}
               onChange={(e) => sf('birthday', e.target.value)}
               placeholder="e.g. March 15"
-              className={`${inp} max-w-[240px]`}
+              className={inp}
             />
-          </SubCard>
-          <SubCard>
+          </ThemedBlock>
+          <ThemedBlock icon="megaphone" title="Your socials" sub="So we can cheer you on publicly." accent="#B8860B" tint="#FFF9E0">
             <Lbl opt>Primary business social media</Lbl>
-            <Hint>So we can cheer you on publicly.</Hint>
-            <div className="grid grid-cols-2 gap-3 mt-1">
+            <div className="grid grid-cols-1 gap-3">
               <div>
                 <select
                   value={fields.socialPlatform}
@@ -1823,7 +1849,7 @@ export default function IntakeForm() {
                 </div>
               )}
             </div>
-          </SubCard>
+          </ThemedBlock>
         </div>
       </SectionCard>
 
@@ -1831,14 +1857,23 @@ export default function IntakeForm() {
       <SectionCard
         badge="Final Thoughts"
         title="Anything else we should know?"
-        description="This is your space. Share whatever context you think would be helpful before your onboarding call."
+        description="This is your space. If we already covered the highlights on our discovery call, there’s no need to add anything here. Otherwise, share whatever would help before your onboarding call."
       >
-        <textarea
-          value={fields.finalNotes}
-          onChange={(e) => sf('finalNotes', e.target.value)}
-          rows={5}
-          className={ta}
-        />
+        <ThemedBlock icon="chat" title="Your space" sub="Optional. A few lines is plenty." accent="#3B1E08" tint="#F5EBD8">
+          <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-muted mb-2">Some things clients share</p>
+          <ul className="flex flex-wrap gap-2 mb-3 list-none p-0 m-0">
+            {['A deadline coming up', 'What keeps you up at night', 'How you like to communicate', 'Anything that went sideways before'].map((t) => (
+              <li key={t} className="text-[12px] text-brown/80 bg-[#FBF8F5] border border-[#E5DDD5] rounded-full px-3 py-1">{t}</li>
+            ))}
+          </ul>
+          <textarea
+            value={fields.finalNotes}
+            onChange={(e) => sf('finalNotes', e.target.value)}
+            rows={5}
+            placeholder="Write as much or as little as you like."
+            className={ta}
+          />
+        </ThemedBlock>
       </SectionCard>
 
       {/* ── 20: CLOSING CARD ── */}

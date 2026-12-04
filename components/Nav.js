@@ -21,6 +21,26 @@ export default function Nav() {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
 
+  // The intake form is for signed clients, so its header is just the centered logo.
+  if (pathname?.startsWith('/client-intake-form')) {
+    return (
+      <nav
+        className="fixed top-0 left-0 right-0 z-[200]"
+        style={{ background: 'rgba(253,246,236,0.95)', backdropFilter: 'blur(8px)' }}
+      >
+        <div className="h-[60px] md:h-[68px] flex items-center justify-center px-4 border-b border-brown/[0.08]">
+          <Link
+            href="/"
+            className="text-[16px] md:text-[25px] font-bold tracking-[0.12em] md:tracking-[0.2em] uppercase text-orange no-underline whitespace-nowrap"
+            style={{ fontFamily: "'Alta', serif" }}
+          >
+            Canopy Creative Co.
+          </Link>
+        </div>
+      </nav>
+    )
+  }
+
   return (
     <nav
       className="fixed top-0 left-0 right-0 z-[200]"
