@@ -7,9 +7,8 @@ import { usePathname } from 'next/navigation'
 
    - Adds `motion-ok` to <html> unless the visitor prefers reduced motion. Every motion
      rule in globals.css hangs off that class, so reduced motion gets a still site.
-   - Section headlines below the fold get a left-to-right mask reveal the first time they
-     scroll into view, once per page load. The italic orange word lands last, and the
-     paragraph right after the headline fades in. Headlines already on screen when the
+   - Section headlines below the fold fade up softly the first time they scroll into
+     view, once per page load, and the paragraph right after follows a beat later. Headlines already on screen when the
      page opens are left alone, so nothing visible blinks out and back. */
 export default function Motion() {
   const pathname = usePathname()

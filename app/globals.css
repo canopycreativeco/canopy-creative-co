@@ -103,30 +103,25 @@ body {
   interpolate-size: allow-keywords; /* lets height animate to `auto` where supported */
 }
 
-/* 3. Reveal with a mask. Headline wipes in left to right, the italic word lands last,
-      the paragraph after it fades. */
-.motion-ok .reveal-mask {
-  clip-path: inset(0 100% 0 0);
-}
-.motion-ok .reveal-mask.is-in {
-  clip-path: inset(0 0 0 0);
-  transition: clip-path 520ms var(--ease-out);
-}
-.motion-ok .reveal-mask em {
-  opacity: 0;
-  filter: blur(4px);
-}
-.motion-ok .reveal-mask.is-in em {
-  opacity: 1;
-  filter: blur(0);
-  transition: opacity 260ms var(--ease-out) 380ms, filter 260ms var(--ease-out) 380ms;
-}
+/* 3. Headline reveal. A soft fade-up with a light blur clearing, the first time a
+      section headline scrolls into view. The paragraph after it follows a beat later.
+      (Replaced the left-to-right wipe on Dec 4, 2026: it read like a slide transition.)
+      The class name is kept from the wipe version so Motion.js stays unchanged. */
+.motion-ok .reveal-mask,
 .motion-ok .reveal-mask + p {
   opacity: 0;
+  translate: 0 10px;
+  filter: blur(3px);
 }
+.motion-ok .reveal-mask.is-in,
 .motion-ok .reveal-mask.is-in + p {
   opacity: 1;
-  transition: opacity 300ms var(--ease-out) 200ms;
+  translate: 0 0;
+  filter: blur(0);
+  transition: opacity 420ms var(--ease-out), translate 420ms var(--ease-out), filter 420ms var(--ease-out);
+}
+.motion-ok .reveal-mask.is-in + p {
+  transition-delay: 100ms;
 }
 
 /* 2. Icon crossfade with a blur. Used by the FAQ plus, the service groups, the mobile
@@ -292,10 +287,9 @@ details.expand {
     transition-duration: 0.01ms !important;
   }
   .reveal-mask,
-  .reveal-mask em,
   .reveal-mask + p {
-    clip-path: none !important;
     opacity: 1 !important;
+    translate: none !important;
     filter: none !important;
   }
 }
