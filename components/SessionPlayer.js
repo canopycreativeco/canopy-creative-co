@@ -64,6 +64,7 @@ export default function SessionPlayer({
   const playerRef = useRef(null)
   const [ended, setEnded] = useState(false)
   const [loaded, setLoaded] = useState(!clickToLoad)
+  const captionsHandled = useRef(false)
 
   useEffect(() => {
     if (!loaded) return
@@ -75,7 +76,18 @@ export default function SessionPlayer({
           events: {
             onStateChange: (e) => {
               if (e.data === ENDED) setEnded(true)
-              if (e.data === PLAYING) setEnded(false)
+              if (e.data === PLAYING) {
+                setEnded(false)
+                // Captions start off. YouTube can switch them on from the viewer's own
+                // settings, so turn them off once, on first play. The CC button still
+                // works, and a viewer who turns them back on keeps them.
+                if (!captionsHandled.current) {
+                  captionsHandled.current = true
+                  try {
+                    e.target.unloadModule('captions')
+                  } catch {}
+                }
+              }
             },
           },
         })
