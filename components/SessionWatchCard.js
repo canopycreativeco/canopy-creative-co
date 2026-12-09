@@ -15,7 +15,7 @@ const eyebrow = 'text-[12px] font-bold tracking-[0.18em] uppercase text-orange m
 
 // YouTube only has maxresdefault for HD uploads. When it is missing YouTube serves a
 // 120x90 grey placeholder (or an error), so fall back to hqdefault in either case.
-function Thumbnail({ videoId, alt }) {
+export function Thumbnail({ videoId, alt }) {
   const [src, setSrc] = useState(`https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`)
   const fallback = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
   const switchToFallback = () => setSrc((s) => (s === fallback ? s : fallback))
@@ -33,7 +33,7 @@ function Thumbnail({ videoId, alt }) {
   )
 }
 
-function PlayBadge() {
+export function PlayBadge() {
   return (
     <span
       className="absolute inset-0 flex items-center justify-center"

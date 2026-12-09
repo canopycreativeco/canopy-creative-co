@@ -2,13 +2,22 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { CANOPY_CHECKOUT_URL } from '@/lib/site'
+import { Thumbnail, PlayBadge } from '@/components/SessionWatchCard'
 
 /* The session video, on YouTube's privacy-enhanced player (youtube-nocookie.com).
 
    The iframe is plain HTML, so the video plays even if the IFrame Player API never loads.
    The API is only there to catch the "ended" state and cover YouTube's suggested videos
    with our own end screen. If the API fails, the page's call to action under the video is
-   the fallback. */
+   the fallback.
+
+   Options, all off by default so /session renders exactly as before:
+     clickToLoad  show the YouTube thumbnail with a play button, and only load the player
+                  when someone clicks it. The click starts playback, so there is no second
+                  click. Nothing plays on its own.
+     endEyebrow,
+     endHeadline  the end screen's label and line, for a video that is not the session.
+     playerId     the iframe id, so two players never share one. */
 
 const btnPrimary =
   'inline-block bg-orange text-cream text-[14px] font-semibold tracking-[0.04em] px-8 py-[15px] rounded-full no-underline transition-all duration-200 hover:bg-[#b04400] hover:-translate-y-px text-center'
@@ -35,12 +44,29 @@ function loadYouTubeApi() {
   })
 }
 
-export default function SessionPlayer({ videoId, title }) {
+const DEFAULT_END_EYEBROW = 'That’s the session'
+const DEFAULT_END_HEADLINE = (
+  <>
+    The replay, the starter prompt and the tools live in{' '}
+    <em className="text-orange italic">The Canopy.</em>
+  </>
+)
+
+export default function SessionPlayer({
+  videoId,
+  title,
+  clickToLoad = false,
+  endEyebrow = DEFAULT_END_EYEBROW,
+  endHeadline = DEFAULT_END_HEADLINE,
+  playerId = 'session-player',
+}) {
   const iframeRef = useRef(null)
   const playerRef = useRef(null)
   const [ended, setEnded] = useState(false)
+  const [loaded, setLoaded] = useState(!clickToLoad)
 
   useEffect(() => {
+    if (!loaded) return
     let cancelled = false
     loadYouTubeApi()
       .then((YT) => {
@@ -60,7 +86,7 @@ export default function SessionPlayer({ videoId, title }) {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [loaded])
 
   function watchAgain() {
     const player = playerRef.current
@@ -73,21 +99,35 @@ export default function SessionPlayer({ videoId, title }) {
 
   const src =
     `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}` +
-    '?enablejsapi=1&rel=0&modestbranding=1&playsinline=1'
+    '?enablejsapi=1&rel=0&modestbranding=1&playsinline=1' +
+    // Only after a click on the thumbnail, so the click itself starts the video.
+    (clickToLoad ? '&autoplay=1' : '')
 
   return (
     <div className="relative w-full aspect-video rounded-[8px] overflow-hidden bg-brown-dark shadow-[0_16px_40px_rgba(0,0,0,0.25)]">
-      <iframe
-        ref={iframeRef}
-        id="session-player"
-        src={src}
-        title={title}
-        loading="lazy"
-        className="absolute inset-0 w-full h-full border-0"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerPolicy="strict-origin-when-cross-origin"
-        allowFullScreen
-      />
+      {loaded ? (
+        <iframe
+          ref={iframeRef}
+          id={playerId}
+          src={src}
+          title={title}
+          loading="lazy"
+          className="absolute inset-0 w-full h-full border-0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setLoaded(true)}
+          className="group absolute inset-0 w-full h-full cursor-pointer"
+          aria-label={`Play video: ${title}`}
+        >
+          <Thumbnail videoId={videoId} alt="" />
+          <PlayBadge />
+        </button>
+      )}
 
       {ended && (
         <div className="absolute inset-0 bg-brown flex flex-col items-center justify-center text-center px-6">
@@ -98,14 +138,13 @@ export default function SessionPlayer({ videoId, title }) {
           />
           <div className="relative max-w-[460px]">
             <p className="text-[12px] font-semibold tracking-[0.24em] uppercase text-orange mb-4">
-              That&rsquo;s the session
+              {endEyebrow}
             </p>
             <p
               className="font-serif font-bold text-cream leading-[1.25] mb-7"
               style={{ fontSize: 'clamp(22px, 3vw, 32px)' }}
             >
-              The replay, the starter prompt and the tools live in{' '}
-              <em className="text-orange italic">The Canopy.</em>
+              {endHeadline}
             </p>
             <div className="flex gap-4 justify-center flex-wrap">
               <a href={CANOPY_CHECKOUT_URL} target="_blank" rel="noopener" className={btnPrimary}>

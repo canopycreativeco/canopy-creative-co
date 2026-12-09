@@ -3,6 +3,7 @@ import { CANOPY_CHECKOUT_URL } from '@/lib/site'
 import { IconSprout, IconCalendar, IconChecklist } from '@/components/Icons'
 import { SESSION_PROMISE, currentSession } from '@/lib/session'
 import CurrentWatchCard from '@/components/CurrentWatchCard'
+import SessionPlayer from '@/components/SessionPlayer'
 import SessionSignupForm from '@/components/SessionSignupForm'
 import { CANOPY_FAQS as FAQS } from '@/lib/faqs'
 import FaqList from '@/components/FaqList'
@@ -20,6 +21,10 @@ export const metadata = pageMetadata({
   ownImage: true,
   imageAlt: 'The Canopy, one membership with everything inside, from Canopy Creative Co',
 })
+
+/* The Canopy intro video. Permanent, unlisted on YouTube, and separate from the monthly
+   session in lib/session.js. */
+const INTRO_VIDEO_ID = 'L-Hegsxc3VM'
 
 const btnPrimary =
   'inline-block min-h-[48px] bg-orange text-cream text-[14px] font-semibold tracking-[0.04em] px-8 py-[15px] rounded-full no-underline transition-all duration-200 hover:bg-[#b04400] hover:-translate-y-px text-center max-md:block max-md:w-full'
@@ -158,6 +163,30 @@ export default function TheCanopyPage() {
             </ul>
           </div>
           <PriceCard />
+        </div>
+      </section>
+
+      {/* ── INTRO VIDEO ──
+          Straight after the hero: the hero says what The Canopy is and what it costs, the
+          video shows it, then What's inside gives the detail. Thumbnail first, the player
+          only loads on click. */}
+      <section className="bg-cream pt-[70px] px-[60px] max-md:pt-[50px] max-md:px-6">
+        <div className="max-w-[880px] mx-auto">
+          <p className="text-[12px] font-bold tracking-[0.18em] uppercase text-orange mb-4">
+            Meet The Canopy
+          </p>
+          <SessionPlayer
+            videoId={INTRO_VIDEO_ID}
+            title="Meet The Canopy, from Canopy Creative Co"
+            clickToLoad
+            playerId="canopy-intro-player"
+            endEyebrow="That&rsquo;s The Canopy"
+            endHeadline={
+              <>
+                One membership, everything <em className="text-orange italic">inside.</em>
+              </>
+            }
+          />
         </div>
       </section>
 
