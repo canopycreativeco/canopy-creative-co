@@ -10,7 +10,7 @@ export const metadata = pageMetadata({
 })
 
 // Set at each monthly topic lock (Platform Playbook).
-const WALK_AWAY_LINE = 'One page about how you decide, hand off and get stuck, so the help you get back fits the way you work.'
+const WALK_AWAY_LINE = 'Your year-end reports, read back in plain words, plus the five numbers worth checking every month.'
 
 export default function SessionSignupPage() {
   return (
