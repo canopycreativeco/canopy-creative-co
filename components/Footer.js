@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import CookieSettingsButton from '@/components/CookieSettingsButton'
 import { MEMBER_LOGIN_URL, CANOPY_URL, BACK_OFFICE_URL } from '@/lib/site'
 
 /* No Contact link on purpose: the contact page books a discovery call, which is only for
@@ -43,6 +44,9 @@ export default function Footer() {
               )}
             </li>
           ))}
+          <li>
+            <CookieSettingsButton className={`${linkClass} cursor-pointer`} />
+          </li>
         </ul>
 
         <p className="text-[12px] tracking-[0.04em] text-cream/30">

@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  images: {
+    // Video thumbnails. next/image fetches these on our server, so a visitor's browser
+    // never contacts YouTube before they accept cookies.
+    remotePatterns: [new URL('https://i.ytimg.com/vi/**')],
+  },
   async redirects() {
     return [
       {

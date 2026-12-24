@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { CANOPY_CHECKOUT_URL } from '@/lib/site'
+import { openCookieSettings, useConsent } from '@/lib/consent'
 import { Thumbnail, PlayBadge } from '@/components/SessionWatchCard'
 
 /* The session video, on YouTube's privacy-enhanced player (youtube-nocookie.com).
@@ -10,6 +11,9 @@ import { Thumbnail, PlayBadge } from '@/components/SessionWatchCard'
    The API is only there to catch the "ended" state and cover YouTube's suggested videos
    with our own end screen. If the API fails, the page's call to action under the video is
    the fallback.
+
+   Nothing from YouTube loads until the visitor accepts cookies. Before that the player is
+   a thumbnail with a button that opens the cookie banner.
 
    Options, all off by default so /session renders exactly as before:
      clickToLoad  show the YouTube thumbnail with a play button, and only load the player
@@ -65,9 +69,13 @@ export default function SessionPlayer({
   const [ended, setEnded] = useState(false)
   const [loaded, setLoaded] = useState(!clickToLoad)
   const captionsHandled = useRef(false)
+  const consent = useConsent()
+  const showPlayer = loaded && consent === 'accepted'
+  // null means the saved choice has not been read yet, so don't flash the notice.
+  const showNotice = loaded && consent !== null && consent !== 'accepted'
 
   useEffect(() => {
-    if (!loaded) return
+    if (!showPlayer) return
     let cancelled = false
     loadYouTubeApi()
       .then((YT) => {
@@ -98,7 +106,7 @@ export default function SessionPlayer({
     return () => {
       cancelled = true
     }
-  }, [loaded])
+  }, [showPlayer])
 
   function watchAgain() {
     const player = playerRef.current
@@ -117,7 +125,7 @@ export default function SessionPlayer({
 
   return (
     <div className="relative w-full aspect-video rounded-[8px] overflow-hidden bg-brown-dark shadow-[0_16px_40px_rgba(0,0,0,0.25)]">
-      {loaded ? (
+      {showPlayer ? (
         <iframe
           ref={iframeRef}
           id={playerId}
@@ -129,6 +137,21 @@ export default function SessionPlayer({
           referrerPolicy="strict-origin-when-cross-origin"
           allowFullScreen
         />
+      ) : loaded ? (
+        <>
+          <Thumbnail videoId={videoId} alt="" />
+          {showNotice && (
+            <div className="absolute inset-0 bg-brown/85 flex flex-col items-center justify-center text-center px-6">
+              <p className="text-cream text-[16px] leading-[1.6] max-w-[420px] mb-5 max-md:text-[14px] max-md:mb-4">
+                This video plays through YouTube, which can set cookies. Accept cookies and
+                it will load right here.
+              </p>
+              <button type="button" onClick={openCookieSettings} className={`${btnPrimary} cursor-pointer`}>
+                Cookie settings
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <button
           type="button"

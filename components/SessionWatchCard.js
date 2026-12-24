@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import SessionInside from '@/components/SessionInside'
 
@@ -13,22 +14,19 @@ const btnPrimary =
 
 const eyebrow = 'text-[12px] font-bold tracking-[0.18em] uppercase text-orange mb-2'
 
-// YouTube only has maxresdefault for HD uploads. When it is missing YouTube serves a
-// 120x90 grey placeholder (or an error), so fall back to hqdefault in either case.
+// Served through next/image, so the browser asks our server for the thumbnail and never
+// contacts YouTube. YouTube only has maxresdefault for HD uploads and answers 404 without
+// one, so fall back to hqdefault.
 export function Thumbnail({ videoId, alt }) {
-  const [src, setSrc] = useState(`https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`)
-  const fallback = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
-  const switchToFallback = () => setSrc((s) => (s === fallback ? s : fallback))
+  const [file, setFile] = useState('maxresdefault')
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
+    <Image
+      src={`https://i.ytimg.com/vi/${videoId}/${file}.jpg`}
       alt={alt}
-      onError={switchToFallback}
-      onLoad={(e) => {
-        if (e.currentTarget.naturalWidth <= 120) switchToFallback()
-      }}
-      className="absolute inset-0 w-full h-full object-cover"
+      fill
+      sizes="(max-width: 767px) 100vw, 960px"
+      onError={() => setFile('hqdefault')}
+      className="object-cover"
     />
   )
 }

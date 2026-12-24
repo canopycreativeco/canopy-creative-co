@@ -4,7 +4,8 @@ import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 import MessageWidget from '@/components/MessageWidget'
 import Motion from '@/components/Motion'
-import Script from 'next/script'
+import ConsentedScripts from '@/components/ConsentedScripts'
+import CookieBanner from '@/components/CookieBanner'
 
 const libreBaskerville = Libre_Baskerville({
   weight: ['400', '700'],
@@ -72,18 +73,9 @@ export default function RootLayout({ children }) {
             }),
           }}
         />
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-LYG1SEG3Q5"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-LYG1SEG3Q5');
-          `}
-        </Script>
+        {/* Third-party scripts go in ConsentedScripts, never here. See lib/consent.js. */}
+        <ConsentedScripts />
+        <CookieBanner />
       </body>
     </html>
   )
