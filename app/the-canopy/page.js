@@ -179,7 +179,6 @@ export default function TheCanopyPage() {
           <SessionPlayer
             videoId={INTRO_VIDEO_ID}
             title="Meet The Canopy, from Canopy Creative Co"
-            clickToLoad
             playerId="canopy-intro-player"
             endEyebrow="That&rsquo;s The Canopy"
             endHeadline={

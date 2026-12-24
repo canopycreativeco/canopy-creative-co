@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { CANOPY_CHECKOUT_URL } from '@/lib/site'
-import { openCookieSettings, useConsent } from '@/lib/consent'
 import { Thumbnail, PlayBadge } from '@/components/SessionWatchCard'
 
 /* The session video, on YouTube's privacy-enhanced player (youtube-nocookie.com).
@@ -12,13 +11,12 @@ import { Thumbnail, PlayBadge } from '@/components/SessionWatchCard'
    with our own end screen. If the API fails, the page's call to action under the video is
    the fallback.
 
-   Nothing from YouTube loads until the visitor accepts cookies. Before that the player is
-   a thumbnail with a button that opens the cookie banner.
+   The page shows the thumbnail with a play button, and nothing from YouTube loads in the
+   browser until someone clicks it. That click is the visitor's go-ahead for YouTube, so
+   videos are not tied to the cookie banner. The click also starts playback, so there is
+   no second click.
 
-   Options, all off by default so /session renders exactly as before:
-     clickToLoad  show the YouTube thumbnail with a play button, and only load the player
-                  when someone clicks it. The click starts playback, so there is no second
-                  click. Nothing plays on its own.
+   Options:
      endEyebrow,
      endHeadline  the end screen's label and line, for a video that is not the session.
      playerId     the iframe id, so two players never share one. */
@@ -59,7 +57,6 @@ const DEFAULT_END_HEADLINE = (
 export default function SessionPlayer({
   videoId,
   title,
-  clickToLoad = false,
   endEyebrow = DEFAULT_END_EYEBROW,
   endHeadline = DEFAULT_END_HEADLINE,
   playerId = 'session-player',
@@ -67,15 +64,11 @@ export default function SessionPlayer({
   const iframeRef = useRef(null)
   const playerRef = useRef(null)
   const [ended, setEnded] = useState(false)
-  const [loaded, setLoaded] = useState(!clickToLoad)
+  const [loaded, setLoaded] = useState(false)
   const captionsHandled = useRef(false)
-  const consent = useConsent()
-  const showPlayer = loaded && consent === 'accepted'
-  // null means the saved choice has not been read yet, so don't flash the notice.
-  const showNotice = loaded && consent !== null && consent !== 'accepted'
 
   useEffect(() => {
-    if (!showPlayer) return
+    if (!loaded) return
     let cancelled = false
     loadYouTubeApi()
       .then((YT) => {
@@ -106,7 +99,7 @@ export default function SessionPlayer({
     return () => {
       cancelled = true
     }
-  }, [showPlayer])
+  }, [loaded])
 
   function watchAgain() {
     const player = playerRef.current
@@ -119,13 +112,11 @@ export default function SessionPlayer({
 
   const src =
     `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}` +
-    '?enablejsapi=1&rel=0&modestbranding=1&playsinline=1' +
-    // Only after a click on the thumbnail, so the click itself starts the video.
-    (clickToLoad ? '&autoplay=1' : '')
+    '?enablejsapi=1&rel=0&modestbranding=1&playsinline=1&autoplay=1'
 
   return (
     <div className="relative w-full aspect-video rounded-[8px] overflow-hidden bg-brown-dark shadow-[0_16px_40px_rgba(0,0,0,0.25)]">
-      {showPlayer ? (
+      {loaded ? (
         <iframe
           ref={iframeRef}
           id={playerId}
@@ -137,21 +128,6 @@ export default function SessionPlayer({
           referrerPolicy="strict-origin-when-cross-origin"
           allowFullScreen
         />
-      ) : loaded ? (
-        <>
-          <Thumbnail videoId={videoId} alt="" />
-          {showNotice && (
-            <div className="absolute inset-0 bg-brown/85 flex flex-col items-center justify-center text-center px-6">
-              <p className="text-cream text-[16px] leading-[1.6] max-w-[420px] mb-5 max-md:text-[14px] max-md:mb-4">
-                This video plays through YouTube, which can set cookies. Accept cookies and
-                it will load right here.
-              </p>
-              <button type="button" onClick={openCookieSettings} className={`${btnPrimary} cursor-pointer`}>
-                Cookie settings
-              </button>
-            </div>
-          )}
-        </>
       ) : (
         <button
           type="button"
